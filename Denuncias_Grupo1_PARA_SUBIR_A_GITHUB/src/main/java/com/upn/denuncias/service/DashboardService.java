@@ -1,0 +1,24 @@
+package com.upn.denuncias.service;
+import com.upn.denuncias.repository.DenunciaRepository;
+import com.upn.denuncias.model.Denuncia;
+import org.springframework.stereotype.Service;
+import java.time.*;import java.util.*;import java.util.function.Function;
+@Service
+public class DashboardService {
+ private final DenunciaRepository repo;
+ public DashboardService(DenunciaRepository r){repo=r;}
+ public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo){
+  if(hasta.isBefore(desde))throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
+  if(desde.plusYears(5).isBefore(hasta))throw new IllegalArgumentException("Seleccione un periodo de hasta 5 años.");
+  if(!tipo.isBlank()&&!DenunciaService.TIPOS.contains(tipo))throw new IllegalArgumentException("Tipo no válido.");
+  var datos=repo.findAll().stream().filter(d->!d.fechaRegistro.toLocalDate().isBefore(desde)&&!d.fechaRegistro.toLocalDate().isAfter(hasta)).filter(d->tipo.isBlank()||tipo.equals(d.tipo)).toList();
+  var atendidas=datos.stream().filter(d->"Atendida".equals(d.estado)).toList();
+  var tiempos=atendidas.stream().filter(d->d.fechaAtencion!=null).mapToLong(d->Duration.between(d.fechaRegistro,d.fechaAtencion).toMinutes()).average();
+  Map<String,Long> meses=new LinkedHashMap<>();for(YearMonth m=YearMonth.from(desde);!m.isAfter(YearMonth.from(hasta));m=m.plusMonths(1))meses.put(m.toString(),0L);
+  for(var d:datos)meses.merge(YearMonth.from(d.fechaRegistro).toString(),1L,Long::sum);
+  Map<String,Object> r=new LinkedHashMap<>();r.put("total",datos.size());r.put("atendidas",atendidas.size());r.put("pendientes",datos.size()-atendidas.size());
+  r.put("promedioHoras",tiempos.isPresent()?Math.round(tiempos.getAsDouble()/60*10)/10.0:null);
+  r.put("porTipo",contar(datos,DenunciaService.TIPOS,d->d.tipo));r.put("porEstado",contar(datos,List.of("Pendiente","En revisión","Atendida"),d->d.estado));r.put("porMes",meses);r.put("desde",desde);r.put("hasta",hasta);return r;
+ }
+ private Map<String,Long> contar(List<Denuncia> datos,List<String> claves,Function<Denuncia,String> campo){Map<String,Long> m=new LinkedHashMap<>();claves.forEach(k->m.put(k,0L));datos.forEach(d->m.merge(campo.apply(d),1L,Long::sum));return m;}
+}

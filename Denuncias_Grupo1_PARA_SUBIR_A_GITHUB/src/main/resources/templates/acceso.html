@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Bienvenido al sistema')}"></head>
+<body data-page="acceso"><a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="entry-header"><a href="/" class="entry-brand"><img src="/img/gob.png" alt="Identidad visual de referencia gob.pe" width="132" height="38"></a><span>PROTOTIPO ACADÉMICO · GRUPO 1</span></header>
+<main id="contenido" class="entry-main container" tabindex="-1">
+<p class="eyebrow text-center">PLATAFORMA INCLUSIVA DE DENUNCIAS CIUDADANAS</p>
+<h1 class="text-center">Bienvenido al sistema</h1>
+<p class="entry-lead text-center">Selecciona cómo deseas ingresar. El registro ciudadano es libre; el panel de administración requiere credenciales del personal autorizado.</p>
+<div class="entry-choices" aria-label="Tipo de acceso">
+<article class="entry-card"><div class="entry-icon citizen-icon" aria-hidden="true">◉</div><p class="entry-kicker">ACCESO CIUDADANO</p><h2>Registrar una denuncia</h2><p>Presenta una denuncia anónima o identificada, completa el formulario paso a paso y recibe una constancia con código único.</p><a class="btn btn-primary entry-button" href="/inicio">Ingresar como ciudadano</a><span class="entry-note">No necesitas cuenta ni contraseña</span></article>
+<article class="entry-card staff-card"><div class="entry-icon staff-icon" aria-hidden="true">▣</div><p class="entry-kicker">ACCESO RESTRINGIDO</p><h2>Personal administrativo</h2><p>Accede al dashboard, consulta los indicadores, filtra las estadísticas y administra el estado de las denuncias registradas.</p><a class="btn btn-outline-secondary entry-button" href="/login">Iniciar sesión del personal</a><span class="entry-note">Requiere usuario y contraseña</span></article>
+</div>
+<p class="entry-disclaimer" role="note"><strong>Demostración académica:</strong> este sistema no pertenece al MININTER ni a la PNP y no recibe denuncias reales. Utiliza únicamente datos ficticios. En caso de emergencia, recurre a los canales oficiales.</p>
+</main><div th:replace="~{fragmentos/base :: apoyo}"></div></body></html>

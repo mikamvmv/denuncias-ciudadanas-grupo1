@@ -1,0 +1,40 @@
+package com.upn.denuncias.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SeguridadConfig {
+    // Perfil para DEMOSTRACIÓN LOCAL, no un directorio institucional de agentes PNP.
+    @Bean
+    PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
+
+    @Bean
+    UserDetailsService usuarios(@Value("${app.admin.usuario:admin}") String usuario,
+                                @Value("${app.admin.clave:CONFIGURAR_CLAVE_ADMIN_EN_RAILWAY}") String clave,
+                                PasswordEncoder encoder) {
+        return new InMemoryUserDetailsManager(User.withUsername(usuario)
+            .password(encoder.encode(clave)).roles("ADMIN").build());
+    }
+
+    @Bean
+    SecurityFilterChain seguridad(HttpSecurity http) throws Exception {
+        return http.authorizeHttpRequests(auth -> auth
+            .requestMatchers("/", "/inicio", "/modalidad", "/identificacion", "/formulario", "/confirmacion", "/personal/login",
+                "/error", "/css/**", "/js/**", "/img/**", "/vendor/**",
+                "/api/tipos", "/api/identidad-demo", "/api/denuncias", "/api/registro-confirmado").permitAll()
+            .requestMatchers("/personal/**", "/api/dashboard", "/api/admin/**").hasRole("ADMIN")
+            .anyRequest().denyAll())
+            .formLogin(form -> form.loginPage("/personal/login").loginProcessingUrl("/personal/login").defaultSuccessUrl("/personal/dashboard", true).permitAll())
+            .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/personal/login?logout").permitAll())
+            .build();
+    }
+}
