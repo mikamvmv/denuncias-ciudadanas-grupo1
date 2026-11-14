@@ -16,6 +16,14 @@
 <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Buscar denuncias</button><button id="buscar-limpiar" type="button" class="btn btn-outline-secondary">Limpiar filtros</button></div>
 </form>
 <p id="buscar-estado-texto" role="status" class="mt-3"></p><p id="buscar-error" class="error" role="alert"></p>
+<section class="admin-stat-section" aria-labelledby="graficos-filtrados-titulo">
+<h3 id="graficos-filtrados-titulo">Gráficos de los resultados filtrados</h3>
+<p class="small" id="estadisticas-filtro-texto" role="status">Los gráficos se actualizarán con los filtros que apliques.</p>
+<div class="charts">
+<article class="chart-card"><h4>Por estado</h4><div class="canvas-wrap"><canvas id="chart-filtro-estado" role="img" aria-label="Denuncias que cumplen los filtros, agrupadas por estado"></canvas></div></article>
+<article class="chart-card"><h4>Por modalidad</h4><div class="canvas-wrap"><canvas id="chart-filtro-modalidad" role="img" aria-label="Denuncias que cumplen los filtros, agrupadas por modalidad"></canvas></div></article>
+<article class="chart-card wide"><h4>Por distrito</h4><div class="canvas-wrap"><canvas id="chart-filtro-distrito" role="img" aria-label="Distritos con más denuncias según los filtros aplicados"></canvas></div></article>
+</div></section>
 <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Código</th><th>Registro</th><th>Tipo</th><th>Distrito</th><th>Modalidad</th><th>Estado</th><th>Detalle</th></tr></thead><tbody id="buscar-resultados"></tbody></table></div>
 <div class="d-flex align-items-center justify-content-between gap-2">
 <button id="buscar-previo" type="button" class="btn btn-outline-secondary" disabled>Anterior</button>
