@@ -28,7 +28,7 @@ if($('denuncia-form')){
   ],
   seguridad:[
    {id:'contexto',label:'¿En qué lugar o contexto ocurrió?',tipo:'select',opciones:['Vía pública','Vivienda','Centro de trabajo o estudios','Transporte','Internet o llamadas','Otro','No sé']},
-   {id:'objeto',label:'¿Observaste algún objeto potencialmente peligroso involucrado?',tipo:'select',opciones:['No','Objeto punzocortante','Arma de fuego','Otro objeto','No pude identificarlo','Prefiero no responder']},
+   {id:'objeto',label:'¿Observaste algún objeto potencialmente peligroso involucrado?',tipo:'select',opciones:['No','Arma blanca u objeto punzocortante','Arma de fuego','Otro objeto','No pude identificarlo','Prefiero no responder']},
    {id:'ayuda',label:'¿Se solicitó ayuda en ese momento?',tipo:'select',opciones:['Sí','No','No sé','Prefiero no responder']}
   ],
   familiar:[
