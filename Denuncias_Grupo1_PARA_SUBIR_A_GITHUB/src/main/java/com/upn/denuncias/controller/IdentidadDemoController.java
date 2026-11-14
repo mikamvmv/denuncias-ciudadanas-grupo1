@@ -67,6 +67,13 @@ public class IdentidadDemoController {
         return Map.of("estado",estado,"segundos",retos.segundosRestantes(token));
     }
 
+    @GetMapping("/perfil")
+    public Map<String,String> perfil(HttpSession session) {
+        String[] identidad=(String[])session.getAttribute("identidad");
+        if(identidad == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Completa la identificación ficticia.");
+        return Map.of("nombre",identidad[1],"documento",identidad[0]);
+    }
+
     @PostMapping("/confirmar")
     public Map<String,String> confirmar(@RequestBody Map<String,String> datos) {
         // Solo nombres inventados: prohibido introducir datos de identidad reales.
