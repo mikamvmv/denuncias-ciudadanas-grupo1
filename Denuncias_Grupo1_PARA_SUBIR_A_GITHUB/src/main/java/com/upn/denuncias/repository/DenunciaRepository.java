@@ -6,4 +6,5 @@ public interface DenunciaRepository extends JpaRepository<Denuncia,Long> {
     Optional<Denuncia> findByCodigo(String codigo);
     Optional<Denuncia> findBySolicitud(String solicitud);
     List<Denuncia> findTop30ByOrderByFechaRegistroDesc();
+    List<Denuncia> findByDocumentoOrderByFechaRegistroDesc(String documento);
 }
