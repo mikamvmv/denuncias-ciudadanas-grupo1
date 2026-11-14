@@ -46,7 +46,7 @@ if(document.getElementById('confirmar-identidad-demo')){
    e.preventDefault();
    const boton=form.querySelector('button');boton.disabled=true;
    try{
-     await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim()})});
+     await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim(),dni:document.getElementById('dni-demo').value.trim(),correo:document.getElementById('correo-demo').value.trim()})});
      form.hidden=true;
      resultado.textContent='Datos ficticios guardados. Abriendo el formulario de denuncia identificada…';
      location.assign('/formulario?modalidad=IDENTIFICADA');
