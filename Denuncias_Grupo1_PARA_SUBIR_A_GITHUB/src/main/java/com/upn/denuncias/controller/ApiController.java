@@ -19,11 +19,6 @@ public class ApiController {
  public ApiController(DenunciaService s,DashboardService d,AdministracionService a){service=s;dashboard=d;admin=a;}
 
  @GetMapping("/tipos") public List<String> tipos(){return DenunciaService.TIPOS;}
- @PostMapping("/identidad-demo") public Map<String,String> identificar(@RequestBody Map<String,String> datos,HttpSession session){
-  if(!"80000001".equals(datos.get("documento")))throw new IllegalArgumentException("Para esta simulación, use únicamente el DNI de prueba 80000001.");
-  session.setAttribute("identidad",new String[]{"80000001","Ciudadano de demostración"});
-  return Map.of("nombre","Ciudadano de demostración","documento","80000001");
- }
  @PostMapping(value="/denuncias",consumes="multipart/form-data") @ResponseStatus(HttpStatus.CREATED)
  public Map<String,Object> registrar(@Valid @RequestPart("datos") DenunciaDTO datos,@RequestPart(value="archivos",required=false)List<MultipartFile> archivos,HttpSession session)throws IOException{
   var d=service.registrar(datos,archivos==null?List.of():archivos,(String[])session.getAttribute("identidad"));
