@@ -14,7 +14,8 @@ import java.util.*;
 public class AdministracionService {
     private final DenunciaRepository denuncias;
     private final HistorialEstadoRepository historial;
-    public AdministracionService(DenunciaRepository d, HistorialEstadoRepository h){ denuncias=d; historial=h; }
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+    public AdministracionService(DenunciaRepository d, HistorialEstadoRepository h, org.springframework.jdbc.core.JdbcTemplate jdbc){ denuncias=d; historial=h; this.jdbc=jdbc; }
 
     @Transactional(readOnly=true)
     public List<Map<String,Object>> ultimas() {
@@ -39,6 +40,70 @@ public class AdministracionService {
             fila.put("fechaRegistro",d.fechaRegistro);
             return fila;
         }).toList();
+    }
+
+
+    /** Filtros combinables; los resultados son resumidos y accesibles solo para ADMIN. */
+    @Transactional(readOnly=true)
+    public Map<String,Object> buscar(String codigo,String dni,String tipo,String estado,String modalidad,
+              String departamento,String distrito,java.time.LocalDate desde,java.time.LocalDate hasta,int pagina) {
+        if (pagina<0 || pagina>10000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Página inválida.");
+        if(!dni.isBlank()&&!dni.matches("[0-9]{8}"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"El DNI de prueba debe tener ocho dígitos.");
+        if(desde!=null&&hasta!=null&&desde.isAfter(hasta))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"El rango de fechas no es válido.");
+        org.springframework.data.jpa.domain.Specification<Denuncia> spec=(root,query,cb)->{
+            List<jakarta.persistence.criteria.Predicate> filtros=new ArrayList<>();
+            if(!codigo.isBlank()) filtros.add(cb.like(cb.upper(root.get("codigo")),"%"+codigo.trim().toUpperCase(java.util.Locale.ROOT)+"%"));
+            if(!dni.isBlank()) filtros.add(cb.equal(root.get("documento"),dni));
+            if(!tipo.isBlank()) filtros.add(cb.equal(root.get("tipo"),tipo));
+            if(!estado.isBlank()) filtros.add(cb.equal(root.get("estado"),estado));
+            if(!modalidad.isBlank()) filtros.add(cb.equal(root.get("modalidad"),modalidad));
+            if(!departamento.isBlank()) filtros.add(cb.equal(cb.lower(root.get("departamento")),departamento.trim().toLowerCase(java.util.Locale.ROOT)));
+            if(!distrito.isBlank()) filtros.add(cb.like(cb.lower(root.get("distrito")),"%"+distrito.trim().toLowerCase(java.util.Locale.ROOT)+"%"));
+            if(desde!=null) filtros.add(cb.greaterThanOrEqualTo(root.get("fechaRegistro"),desde.atStartOfDay()));
+            if(hasta!=null) filtros.add(cb.lessThan(root.get("fechaRegistro"),hasta.plusDays(1).atStartOfDay()));
+            return cb.and(filtros.toArray(new jakarta.persistence.criteria.Predicate[0]));
+        };
+        var page=denuncias.findAll(spec,org.springframework.data.domain.PageRequest.of(pagina,20,
+            org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC,"fechaRegistro")));
+        var filas=page.getContent().stream().map(d->{
+            Map<String,Object> fila=new LinkedHashMap<>();
+            fila.put("id",d.id); fila.put("codigo",d.codigo);
+            fila.put("fechaRegistro",d.fechaRegistro); fila.put("tipo",d.tipo);
+            fila.put("modalidad",d.modalidad); fila.put("estado",d.estado);
+            fila.put("departamento",d.departamento); fila.put("distrito",d.distrito);
+            return fila;
+        }).toList();
+        return Map.of("filas",filas,"total",page.getTotalElements(),
+            "pagina",pagina,"paginas",page.getTotalPages());
+    }
+
+    /** Vista detallada sin datos de identidad para modalidades anónimas. */
+    @Transactional(readOnly=true)
+    public Map<String,Object> detalle(Long id) {
+        Denuncia d=denuncias.findById(id).orElseThrow(()->
+            new ResponseStatusException(HttpStatus.NOT_FOUND,"Denuncia no encontrada."));
+        Map<String,Object> res=new LinkedHashMap<>();
+        res.put("codigo",d.codigo);res.put("tipo",d.tipo);res.put("modalidad",d.modalidad);
+        res.put("estado",d.estado);res.put("fechaRegistro",d.fechaRegistro);res.put("fechaHecho",d.fechaHecho);
+        res.put("departamento",d.departamento);res.put("provincia",d.provincia);
+        res.put("distrito",d.distrito);res.put("direccion",d.direccion);
+        res.put("descripcion",d.descripcion);res.put("vehiculoInvolucrado",d.idVehiculo!=null);
+        if(d.latitud!=null&&d.longitud!=null){res.put("latitud",d.latitud);res.put("longitud",d.longitud);}
+        if(!d.anonimo){
+            res.put("nombre",d.nombre==null?"":d.nombre);
+            res.put("dni",d.documento==null?"":d.documento);
+            res.put("correo",d.correo==null?"":d.correo);
+        }
+        var cambios=historial.findByDenunciaIdOrderByFechaCambioAsc(id).stream().map(h->
+            Map.of("estado",h.estado,"fecha",h.fechaCambio,"nota",h.nota==null?"":h.nota)).toList();
+        res.put("historial",cambios);
+        var adjuntos=jdbc.query("SELECT nombre_archivo,tipo_archivo,peso_bytes FROM evidencia WHERE id_denuncia=?",
+            (rs,i)->Map.of("nombre",rs.getString("nombre_archivo"),"tipo",rs.getString("tipo_archivo"),
+                "tamano",rs.getLong("peso_bytes")),id);
+        res.put("evidencias",adjuntos);
+        return res;
     }
 
     @Transactional
