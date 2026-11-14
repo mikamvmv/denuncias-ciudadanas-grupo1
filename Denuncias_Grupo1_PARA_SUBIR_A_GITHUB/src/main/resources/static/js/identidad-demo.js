@@ -59,6 +59,8 @@ if(document.getElementById('confirmar-identidad-demo')){
      resultado.classList.add('alert','alert-success','mt-4');
      resultado.setAttribute('tabindex','-1');
      resultado.focus();
+     const acciones=document.getElementById('verificacion-demo-acciones');
+     if(acciones)acciones.hidden=false;
    }catch(error){resultado.textContent=error.message;boton.disabled=false;}
  });
 }
