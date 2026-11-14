@@ -8,13 +8,17 @@
 <p>Estás autorizando únicamente una <strong>identidad ficticia</strong> para probar el registro de una denuncia.</p>
 <p>Esto <strong>no</strong> verifica tu identidad, no consulta RENIEC y no pertenece al servicio oficial ID Perú.</p>
 <div class="info-card text-start my-4">
-<p><strong>Identidad simulada:</strong> Ciudadano de demostración</p>
-<p><strong>DNI ficticio:</strong> 80000001</p>
-<p>No ingreses tu DNI real, contraseña, datos personales ni hechos reales.</p>
+<p><strong>Registro de identidad ficticia</strong></p>
+<p class="small">Introduce nombres inventados para esta prueba (por ejemplo, Ana Prueba). No uses nombres reales, DNI, correo, teléfono ni contraseña.</p>
 </div>
-<form id="confirmar-identidad-demo">
-<label class="confirm-check"><input type="checkbox" id="consentimiento-demo" required> Entiendo que esta es una simulación académica y deseo autorizar la prueba.</label>
-<button type="submit" class="btn btn-primary mt-3">Confirmar identidad ficticia</button>
+<form id="confirmar-identidad-demo" class="identity-form text-start">
+<label for="nombre-demo">Nombre ficticio *</label>
+<input id="nombre-demo" name="nombre" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Ana">
+<label for="apellido-demo">Apellido ficticio *</label>
+<input id="apellido-demo" name="apellido" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Prueba">
+<p class="small">El nombre de prueba aparecerá en la denuncia identificada después de escanear el QR. El DNI usado internamente será siempre el identificador ficticio 80000001.</p>
+<label class="confirm-check"><input type="checkbox" id="consentimiento-demo" required> Entiendo que esta es una simulación académica y que utilizaré únicamente datos inventados.</label>
+<button type="submit" class="btn btn-primary mt-3">Guardar datos ficticios y continuar</button>
 </form>
 <p id="resultado-verificacion" role="status" aria-live="polite"></p>
 <p class="small">Luego de confirmar, vuelve a la computadora. La pantalla de registro avanzará automáticamente.</p>
