@@ -28,9 +28,9 @@ public class SeguridadConfig {
     @Bean
     SecurityFilterChain seguridad(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
-            .requestMatchers("/", "/inicio", "/modalidad", "/identificacion", "/formulario", "/confirmacion", "/personal/login",
+            .requestMatchers("/", "/inicio", "/modalidad", "/identificacion", "/verificacion-demo", "/formulario", "/confirmacion", "/personal/login",
                 "/error", "/css/**", "/js/**", "/img/**", "/vendor/**",
-                "/api/tipos", "/api/identidad-demo", "/api/denuncias", "/api/registro-confirmado").permitAll()
+                "/api/tipos", "/api/identidad-demo/**", "/api/denuncias", "/api/registro-confirmado").permitAll()
             .requestMatchers("/personal/**", "/api/dashboard", "/api/admin/**").hasRole("ADMIN")
             .anyRequest().denyAll())
             .formLogin(form -> form.loginPage("/personal/login").loginProcessingUrl("/personal/login").defaultSuccessUrl("/personal/dashboard", true).permitAll())
