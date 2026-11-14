@@ -52,7 +52,7 @@ $('recargar-denuncias').onclick=()=>{cargarGestion();cargar();};cargarGestion();
 $('historial-demo-form').onsubmit=async e=>{
  e.preventDefault();
  const numero=$('historial-demo-numero').value.trim();
- if(!/^81[0-9]{6}$/.test(numero)){$('historial-demo-error').textContent='Introduce un identificador académico de 8 dígitos que comience por 81.';return;}
+ if(! /^[0-9]{8}$/.test(numero)){$('historial-demo-error').textContent='Introduce un identificador académico de 8 dígitos sin letras ni espacios.';return;}
  $('historial-demo-error').textContent='';
  $('historial-demo-status').textContent='Buscando denuncias de prueba…';
  const cuerpo=$('historial-demo-filas');cuerpo.replaceChildren();
