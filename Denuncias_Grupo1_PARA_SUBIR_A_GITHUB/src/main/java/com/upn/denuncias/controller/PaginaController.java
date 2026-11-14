@@ -6,6 +6,7 @@ public class PaginaController {
  @GetMapping("/inicio") public String inicio(){return "index";}
  @GetMapping("/modalidad") public String modalidad(){return "modalidad";}
  @GetMapping("/identificacion") public String identificacion(){return "identificacion";}
+ @GetMapping("/verificacion-demo") public String verificacionDemo(){return "verificacion-demo";}
  @GetMapping("/formulario") public String formulario(){return "formulario";}
  @GetMapping("/confirmacion") public String confirmacion(){return "confirmacion";}
  @GetMapping("/personal/dashboard") public String dashboard(){return "dashboard";}
