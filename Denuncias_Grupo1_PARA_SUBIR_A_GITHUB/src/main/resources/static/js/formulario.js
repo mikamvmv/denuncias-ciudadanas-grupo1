@@ -1,5 +1,4 @@
 'use strict';
-if($('identidad-form'))$('identidad-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api('/api/identidad-demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({documento:$('documento').value})});location.href='/formulario?modalidad=IDENTIFICADA';}catch(error){$('identity-error').textContent=error.message;b.disabled=false;}});
 if($('denuncia-form')){
  const modalidad=new URLSearchParams(location.search).get('modalidad')==='IDENTIFICADA'?'IDENTIFICADA':'ANONIMA';
  $('modo').textContent=modalidad==='ANONIMA'?'Modalidad: sin identificarme':'Modalidad: identificada · Ciudadano de demostración';
