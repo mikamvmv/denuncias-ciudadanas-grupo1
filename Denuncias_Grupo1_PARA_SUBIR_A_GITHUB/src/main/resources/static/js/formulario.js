@@ -218,6 +218,84 @@ if($('denuncia-form')){
  $('departamento').addEventListener('change',reiniciarDistrito);
  $('provincia').addEventListener('change',reiniciarDistrito);
  $('distrito').addEventListener('change',buscarDistrito);
+
+ // La ubicación solo se consulta después de una acción explícita del usuario.
+ // La ubicación actual no siempre es la ubicación del hecho denunciado.
+ let indicadorGps=null;
+ function nombreNormalizadoGps(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(distrito|provincia|departamento|region) (de |del )?/,'').replace(/[^a-z0-9]/g,'');}
+ function coincidenciaGps(opciones,candidatos){
+   const normalizados=candidatos.filter(Boolean).map(nombreNormalizadoGps);
+   return opciones.find(v=>normalizados.includes(nombreNormalizadoGps(v)))||'';
+ }
+ function posicionNavegador(){
+   return new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,
+     {enableHighAccuracy:true,timeout:15000,maximumAge:0}));
+ }
+ $('usar-ubicacion-actual').onclick=async()=>{
+   const btn=$('usar-ubicacion-actual');
+   if(!navigator.geolocation){
+     $('mapa-ayuda').textContent='Este navegador no permite conocer la ubicación. Puedes seleccionar un punto en el mapa o escribir la dirección.';
+     return;
+   }
+   btn.disabled=true;
+   $('mapa-ayuda').textContent='Solicitando permiso para consultar tu ubicación actual…';
+   try{
+     const ubicacion=await posicionNavegador();
+     const lat=ubicacion.coords.latitude,lng=ubicacion.coords.longitude;
+     if(!Number.isFinite(lat)||!Number.isFinite(lng))throw Error('Coordenadas no disponibles');
+     if(!mapa){
+       $('mapa-ayuda').textContent='Ubicación recibida, pero el mapa no está disponible. Escribe la dirección manualmente.';
+       return;
+     }
+     const punto=L.latLng(lat,lng);
+     if(indicadorGps)mapa.removeLayer(indicadorGps);
+     indicadorGps=L.circle(punto,{radius:Math.max(15,Math.min(ubicacion.coords.accuracy||50,1000)),
+        color:'#1167a8',weight:2,fillColor:'#1682c5',fillOpacity:.12,interactive:false}).addTo(mapa);
+     const distritoAnterior=$('distrito').value;
+     const ubicacionPrevia=Boolean($('departamento').value||$('provincia').value||distritoAnterior);
+     if(!ubicacionPrevia){
+       $('mapa-ayuda').textContent='Ubicación detectada. Buscando departamento, provincia y distrito…';
+       try{
+         const respuesta=await geocodificar('reverse',{lat,lon:lng,format:'jsonv2',zoom:16,
+           addressdetails:1,'accept-language':'es'});
+         const a=respuesta.address||{};
+         const dep=coincidenciaGps(Object.keys(ubicaciones),[a.state,a.region,a.province]);
+         const prov=dep?coincidenciaGps(Object.keys(ubicaciones[dep]),[a.county,a.state_district,a.province]):'';
+         const dis=prov?coincidenciaGps(ubicaciones[dep][prov],[a.city_district,a.suburb,a.municipality,a.town,a.village,a.city,a.neighbourhood]):'';
+         if(dep&&prov&&dis){
+           $('departamento').value=dep;$('departamento').dispatchEvent(new Event('change'));
+           $('provincia').value=prov;$('provincia').dispatchEvent(new Event('change'));
+           $('distrito').value=dis;
+           await buscarDistrito();
+         }else{
+           mapa.setView(punto,16);
+           $('mapa-ayuda').textContent='Ubicación detectada, pero no se pudo identificar con seguridad el distrito en el catálogo. Selecciónalo manualmente para registrar el punto.';
+           return;
+         }
+       }catch(error){
+         mapa.setView(punto,16);
+         $('mapa-ayuda').textContent='Ubicación detectada, pero no fue posible obtener el distrito. Selecciona departamento, provincia y distrito manualmente.';
+         return;
+       }
+     }else if($('departamento').value&&$('provincia').value&&distritoAnterior&&!limiteDistrito){
+       await buscarDistrito();
+     }
+     if(limiteDistrito&&estaDentroDistrito(punto)){
+       mapa.setView(punto,Math.max(mapa.getZoom(),16));
+       mapa.fire('click',{latlng:punto});
+     }else{
+       if(!limiteDistrito){mapa.setView(punto,16);}
+       $('mapa-ayuda').textContent='Tu ubicación actual está fuera del distrito elegido o no se encontró un límite fiable. No se guardaron esas coordenadas. Comprueba el distrito o marca manualmente el lugar del incidente.';
+     }
+   }catch(error){
+     const codigo=error&&error.code;
+     $('mapa-ayuda').textContent=codigo===1?
+       'No se concedió permiso de ubicación. Puedes continuar usando el mapa manualmente.':
+       codigo===2?'No se pudo determinar tu ubicación. Revisa el GPS o usa el mapa manualmente.':
+       codigo===3?'La ubicación tardó demasiado. Intenta otra vez o marca el punto manualmente.':
+       'No fue posible obtener tu ubicación. Puedes indicar el incidente manualmente.';
+   }finally{btn.disabled=false;}
+ };
  if(window.L){
    mapa=L.map('mapa').setView([-12.12,-77.03],11);
    const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(mapa);
