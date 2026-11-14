@@ -34,6 +34,17 @@ public class ApiController {
  }
  @GetMapping("/dashboard") public Map<String,Object> dashboard(@RequestParam LocalDate desde,@RequestParam LocalDate hasta,@RequestParam(defaultValue="")String tipo){return dashboard.resumen(desde,hasta,tipo);}
  @GetMapping("/admin/denuncias") public List<Map<String,Object>> ultimas(){return admin.ultimas();}
+ @GetMapping("/admin/buscar")
+ public Map<String,Object> buscar(@RequestParam(defaultValue="") String codigo,
+   @RequestParam(defaultValue="") String dni,@RequestParam(defaultValue="") String tipo,
+   @RequestParam(defaultValue="") String estado,@RequestParam(defaultValue="") String modalidad,
+   @RequestParam(defaultValue="") String departamento,@RequestParam(defaultValue="") String distrito,
+   @RequestParam(required=false) LocalDate desde,@RequestParam(required=false) LocalDate hasta,
+   @RequestParam(defaultValue="0") int pagina){
+   return admin.buscar(codigo,dni,tipo,estado,modalidad,departamento,distrito,desde,hasta,pagina);
+ }
+ @GetMapping("/admin/denuncias/{id}/detalle")
+ public Map<String,Object> detalle(@PathVariable Long id){return admin.detalle(id);}
  @GetMapping("/admin/historial/{numero}") public List<Map<String,Object>> historialCiudadano(@PathVariable String numero){return admin.historialCiudadano(numero);}
  @PostMapping("/admin/denuncias/{id}/estado") public Map<String,Object> cambiar(@PathVariable Long id,@Valid @RequestBody EstadoDTO cambio){return admin.cambiarEstado(id,cambio);}
 }
