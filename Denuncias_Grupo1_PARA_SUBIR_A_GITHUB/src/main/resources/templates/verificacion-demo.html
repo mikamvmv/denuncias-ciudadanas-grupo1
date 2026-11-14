@@ -23,7 +23,11 @@
 <button type="submit" class="btn btn-primary mt-3">Guardar y continuar a la denuncia</button>
 </form>
 <p id="resultado-verificacion" role="status" aria-live="polite"></p>
-<p class="small">Esta página del celular únicamente confirma el registro. Los pasos de la denuncia se realizan en la computadora que generó el código QR.</p>
+<div id="verificacion-demo-acciones" hidden class="mt-3">
+<a href="/formulario?modalidad=IDENTIFICADA" id="continuar-en-celular" class="btn btn-primary d-block">Continuar denuncia en este dispositivo</a>
+<p class="small mt-2">También puedes regresar a la computadora que mostró el QR: allí se abrirá automáticamente el formulario.</p>
+</div>
+<p class="small">Después de confirmar puedes continuar desde este dispositivo o desde la computadora donde apareció el QR.</p>
 </section></main>
 <div th:replace="~{fragmentos/base :: apoyo}"></div>
 <script src="/js/identidad-demo.js" defer></script>
