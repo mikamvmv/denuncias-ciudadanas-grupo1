@@ -46,9 +46,9 @@ if(document.getElementById('confirmar-identidad-demo')){
    e.preventDefault();
    const boton=form.querySelector('button');boton.disabled=true;
    try{
-     await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+     await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim()})});
      form.hidden=true;
-     resultado.textContent='Identidad de prueba confirmada. Vuelve a la computadora para continuar.';
+     resultado.textContent='Datos ficticios guardados correctamente. Vuelve a la computadora: el formulario de denuncia identificada se abrirá automáticamente.';
    }catch(error){resultado.textContent=error.message;boton.disabled=false;}
  });
 }
