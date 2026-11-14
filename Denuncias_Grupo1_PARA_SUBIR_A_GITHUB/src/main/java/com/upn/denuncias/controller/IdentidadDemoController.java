@@ -58,19 +58,25 @@ public class IdentidadDemoController {
         String token = (String)session.getAttribute("retoIdentidad");
         String estado = retos.estado(token);
         if ("CONFIRMADO".equals(estado)) {
-            session.setAttribute("identidad",new String[]{"80000001","Ciudadano de demostración"});
-            retos.eliminar(token);
+            String nombreFicticio = retos.consumirNombre(token);
+            if (nombreFicticio == null) return Map.of("estado","INVALIDO");
+            session.setAttribute("identidad",new String[]{"80000001",nombreFicticio});
             session.removeAttribute("retoIdentidad");
-            return Map.of("estado","CONFIRMADO");
+            return Map.of("estado","CONFIRMADO","nombre",nombreFicticio);
         }
         return Map.of("estado",estado,"segundos",retos.segundosRestantes(token));
     }
 
     @PostMapping("/confirmar")
     public Map<String,String> confirmar(@RequestBody Map<String,String> datos) {
-        // El código permite aprobar una sesión ficticia; no representa autenticación real.
-        if(!retos.confirmar(datos.get("token")))
+        // Solo nombres inventados: prohibido introducir datos de identidad reales.
+        String nombre = java.util.Objects.toString(datos.get("nombre"),"").trim();
+        String apellido = java.util.Objects.toString(datos.get("apellido"),"").trim();
+        if (nombre.length()<2 || apellido.length()<2 || nombre.length()>40 || apellido.length()>40
+            || !nombre.matches("[\\p{L} .'-]+") || !apellido.matches("[\\p{L} .'-]+"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Escribe un nombre y apellido ficticios válidos (2 a 40 caracteres).");
+        if(!retos.confirmar(datos.get("token"),nombre,apellido))
             throw new ResponseStatusException(HttpStatus.GONE,"El QR caducó, ya fue confirmado o no es válido.");
-        return Map.of("estado","CONFIRMADO","nombre","Ciudadano de demostración");
+        return Map.of("estado","CONFIRMADO","nombre",nombre+" "+apellido);
     }
 }
