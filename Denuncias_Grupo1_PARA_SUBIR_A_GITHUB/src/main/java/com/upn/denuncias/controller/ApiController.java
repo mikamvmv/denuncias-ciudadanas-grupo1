@@ -34,5 +34,6 @@ public class ApiController {
  }
  @GetMapping("/dashboard") public Map<String,Object> dashboard(@RequestParam LocalDate desde,@RequestParam LocalDate hasta,@RequestParam(defaultValue="")String tipo){return dashboard.resumen(desde,hasta,tipo);}
  @GetMapping("/admin/denuncias") public List<Map<String,Object>> ultimas(){return admin.ultimas();}
+ @GetMapping("/admin/historial/{numero}") public List<Map<String,Object>> historialCiudadano(@PathVariable String numero){return admin.historialCiudadano(numero);}
  @PostMapping("/admin/denuncias/{id}/estado") public Map<String,Object> cambiar(@PathVariable Long id,@Valid @RequestBody EstadoDTO cambio){return admin.cambiarEstado(id,cambio);}
 }
