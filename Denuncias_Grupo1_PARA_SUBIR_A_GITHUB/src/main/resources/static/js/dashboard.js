@@ -46,3 +46,28 @@ async function cargarGestion() {
  }catch(e){$('gestion-error').textContent=e.message;$('gestion-status').textContent='No se pudo cargar la gestión.';}
 }
 $('recargar-denuncias').onclick=()=>{cargarGestion();cargar();};cargarGestion();
+
+
+// Historial de múltiples denuncias del mismo participante de prueba.
+$('historial-demo-form').onsubmit=async e=>{
+ e.preventDefault();
+ const numero=$('historial-demo-numero').value.trim();
+ if(!/^81[0-9]{6}$/.test(numero)){$('historial-demo-error').textContent='Introduce un identificador académico de 8 dígitos que comience por 81.';return;}
+ $('historial-demo-error').textContent='';
+ $('historial-demo-status').textContent='Buscando denuncias de prueba…';
+ const cuerpo=$('historial-demo-filas');cuerpo.replaceChildren();
+ try {
+  const casos=await api('/api/admin/historial/'+encodeURIComponent(numero));
+  for(const d of casos){
+   const tr=document.createElement('tr');
+   for(const valor of [d.codigo,fechaTexto(d.fechaRegistro),d.tipo,d.estado]){
+     const td=document.createElement('td');td.textContent=valor;tr.append(td);
+   }
+   cuerpo.append(tr);
+  }
+  $('historial-demo-status').textContent=casos.length?casos.length+' denuncia(s) asociada(s) a '+numero+'.':'No se encontraron denuncias para ese identificador de prueba.';
+ }catch(err){
+  $('historial-demo-error').textContent=err.message;
+  $('historial-demo-status').textContent='No fue posible completar la búsqueda.';
+ }
+};
