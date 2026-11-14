@@ -29,7 +29,7 @@ public class AdministracionService {
 
     @Transactional(readOnly=true)
     public List<Map<String,Object>> historialCiudadano(String numero) {
-        if (numero == null || !numero.matches("81[0-9]{6}"))
+        if (numero == null || !numero.matches("[0-9]{8}"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Ingresa un identificador de demostración válido.");
         return denuncias.findByDocumentoOrderByFechaRegistroDesc(numero).stream().limit(100).map(d -> {
             Map<String,Object> fila=new LinkedHashMap<>();
