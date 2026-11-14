@@ -1,1 +1,17 @@
-<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragmentos/base :: head('Identificación')}"></head><body data-page="identificacion"><header th:replace="~{fragmentos/base :: header}"></header><main id="contenido" class="container page" tabindex="-1"><section class="identity text-center"><h1>IDENTIFÍQUESE CON ID PERÚ</h1><p>Simulación académica de la identificación digital</p><img src="/img/qr-demo.png" width="230" height="230" alt="QR de demostración; contiene solamente la indicación de usar el DNI ficticio 80000001"><p class="small">Este QR es demostrativo. No se conecta con ID Perú ni con RENIEC.</p><form id="identidad-form" class="identity-form"><label for="documento">DNI de prueba</label><input id="documento" class="form-control" inputmode="numeric" pattern="80000001" value="80000001" maxlength="8" required aria-describedby="pasos-id"><p id="pasos-id" class="small">1. Utilice el DNI ficticio 80000001.<br>2. Presione «Listo» para cargar la identidad de demostración.<br>3. Complete el formulario de denuncia.</p><button class="btn btn-primary">Listo</button><p id="identity-error" class="error" role="alert"></p></form><a href="/modalidad">Volver a la selección de modalidad</a></section></main><div th:replace="~{fragmentos/base :: apoyo}"></div><script src="/js/formulario.js" defer></script></body></html>
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Identificación de demostración')}"></head>
+<body data-page="identificacion"><header th:replace="~{fragmentos/base :: header}"></header>
+<main id="contenido" class="container page" tabindex="-1">
+<section class="identity text-center" style="max-width:650px;margin:0 auto">
+<h1>IDENTIFICACIÓN DIGITAL DE PRUEBA</h1>
+<p><strong>Simulación académica de un flujo tipo ID Perú</strong></p>
+<p>Escanea el QR con la cámara de tu celular y confirma una identidad ficticia. Al completar la confirmación, esta página abrirá automáticamente el formulario.</p>
+<p class="small">Este sistema no pertenece a RENIEC, no consulta ID Perú ni comprueba identidades reales. No ingreses tu DNI personal.</p>
+<img id="qr-identidad-demo" src="" alt="Código QR temporal que abre la confirmación de identidad ficticia en otro dispositivo" width="280" height="280" hidden style="display:block;max-width:100%;height:auto;margin:20px auto">
+<p><a id="enlace-identidad-demo" href="#" hidden>Abrir confirmación de prueba</a></p>
+<p id="estado-identidad-demo" role="status" aria-live="polite">Generando un código temporal…</p>
+<button type="button" class="btn btn-outline-secondary" id="identidad-demo-iniciar">Generar otro código QR</button>
+<p class="small mt-3">El código dura 5 minutos. Si estás usando un solo dispositivo, utiliza el enlace situado debajo del QR para confirmar en otra pestaña.</p>
+<a class="d-block mt-3" href="/modalidad">Volver a la selección de modalidad</a>
+</section></main><div th:replace="~{fragmentos/base :: apoyo}"></div>
+<script src="/js/identidad-demo.js" defer></script></body></html>
