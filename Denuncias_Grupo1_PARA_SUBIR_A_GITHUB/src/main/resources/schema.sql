@@ -1,5 +1,15 @@
 -- Adaptación para MariaDB/XAMPP de «Base de datos(1).sql» entregada por el grupo.
 -- No ejecutar sobre datos reales. La aplicación es solo demostrativa.
+-- Identificadores consecutivos exclusivos del entorno académico (no DNI oficial).
+CREATE TABLE IF NOT EXISTS identidad_demo (
+ id_demo BIGINT AUTO_INCREMENT PRIMARY KEY,
+ numero_demo VARCHAR(8) UNIQUE,
+ nombres VARCHAR(80) NOT NULL,
+ apellidos VARCHAR(80) NOT NULL,
+ correo_ejemplo VARCHAR(150),
+ fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS ciudadano (
  id_ciudadano BIGINT AUTO_INCREMENT PRIMARY KEY,
  nombres VARCHAR(100) NOT NULL, apellidos VARCHAR(100) NOT NULL,
