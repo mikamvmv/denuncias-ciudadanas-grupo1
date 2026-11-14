@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Verificación de prueba')}"></head>
+<body data-page="verificacion-demo"><header th:replace="~{fragmentos/base :: header}"></header>
+<main id="contenido" class="container page" tabindex="-1">
+<section class="identity text-center" style="max-width:580px;margin:auto">
+<h1>VERIFICACIÓN DE DEMOSTRACIÓN</h1>
+<p><strong>Proyecto universitario · Grupo 3</strong></p>
+<p>Estás autorizando únicamente una <strong>identidad ficticia</strong> para probar el registro de una denuncia.</p>
+<p>Esto <strong>no</strong> verifica tu identidad, no consulta RENIEC y no pertenece al servicio oficial ID Perú.</p>
+<div class="info-card text-start my-4">
+<p><strong>Identidad simulada:</strong> Ciudadano de demostración</p>
+<p><strong>DNI ficticio:</strong> 80000001</p>
+<p>No ingreses tu DNI real, contraseña, datos personales ni hechos reales.</p>
+</div>
+<form id="confirmar-identidad-demo">
+<label class="confirm-check"><input type="checkbox" id="consentimiento-demo" required> Entiendo que esta es una simulación académica y deseo autorizar la prueba.</label>
+<button type="submit" class="btn btn-primary mt-3">Confirmar identidad ficticia</button>
+</form>
+<p id="resultado-verificacion" role="status" aria-live="polite"></p>
+<p class="small">Luego de confirmar, vuelve a la computadora. La pantalla de registro avanzará automáticamente.</p>
+</section></main>
+<div th:replace="~{fragmentos/base :: apoyo}"></div>
+<script src="/js/identidad-demo.js" defer></script>
+</body></html>
