@@ -15,6 +15,86 @@ if($('denuncia-form')){
 
  $('categoria').onchange=()=>{const sel=$('tipo');sel.replaceChildren(new Option('Selecciona una subcategoría',''));for(const tipo of (grupos[$('categoria').value]||[])){sel.add(new Option(tipo,tipo));}sel.disabled=!$('categoria').value;};
  $('descripcion').oninput=()=>{$('contador-descripcion').textContent=$('descripcion').value.length;};
+
+ // Las preguntas orientan el relato sin pedir información personal innecesaria.
+ // No son obligatorias: solo se almacenan las que se hayan contestado.
+ const preguntasPorGrupo={
+  patrimonio:[
+   {id:'ambiente',label:'¿Dónde ocurrió?',tipo:'select',opciones:['Vivienda o departamento','Local comercial','Vía pública','Transporte público','Otro lugar','No sé']},
+   {id:'vivienda',label:'Si ocurrió en una vivienda, ¿qué relación tenías con ella?',tipo:'select',opciones:['Vivienda propia','Vivienda alquilada','Vivienda de familiar o conocido','Otro','No corresponde','Prefiero no responder']},
+   {id:'acceso',label:'¿Cómo se encontraba el lugar cuando notaste el hecho?',tipo:'select',opciones:['Abierto','Cerrado','No puedo precisarlo','No corresponde']},
+   {id:'bienes',label:'¿Qué tipo de bien resultó afectado?',tipo:'select',opciones:['Celular o equipo electrónico','Dinero o documentos','Vehículo o accesorios','Artículos del hogar','Mercadería','Otro','No sé']},
+   {id:'valor',label:'Valor aproximado del bien, si lo conoces',tipo:'text',max:80,placeholder:'Opcional; por ejemplo, monto aproximado en soles'}
+  ],
+  seguridad:[
+   {id:'contexto',label:'¿En qué lugar o contexto ocurrió?',tipo:'select',opciones:['Vía pública','Vivienda','Centro de trabajo o estudios','Transporte','Internet o llamadas','Otro','No sé']},
+   {id:'objeto',label:'¿Observaste algún objeto potencialmente peligroso involucrado?',tipo:'select',opciones:['No','Objeto punzocortante','Arma de fuego','Otro objeto','No pude identificarlo','Prefiero no responder']},
+   {id:'ayuda',label:'¿Se solicitó ayuda en ese momento?',tipo:'select',opciones:['Sí','No','No sé','Prefiero no responder']}
+  ],
+  familiar:[
+   {id:'situacion',label:'¿Dónde ocurrió la situación?',tipo:'select',opciones:['Vivienda','Espacio público','Medios digitales','Otro','Prefiero no responder']},
+   {id:'frecuencia',label:'¿Había ocurrido una situación similar anteriormente?',tipo:'select',opciones:['Sí','No','No sé','Prefiero no responder']},
+   {id:'apoyo',label:'¿Deseas indicar si buscaste orientación o apoyo?',tipo:'select',opciones:['Sí','No','Prefiero no responder']}
+  ],
+  digital:[
+   {id:'canal',label:'¿Por qué medio ocurrió?',tipo:'select',opciones:['Red social','Mensajería','Correo electrónico','Página web','Llamada telefónica','Aplicación','Otro']},
+   {id:'afectacion',label:'¿Qué resultó afectado?',tipo:'select',opciones:['Cuenta digital','Dinero','Datos personales','Dispositivo','Otro','No sé']},
+   {id:'evidencia',label:'¿Conservas mensajes o capturas que quieras adjuntar?',tipo:'select',opciones:['Sí','No','No sé']}
+  ],
+  vial:[
+   {id:'participantes',label:'¿Qué medios de transporte participaron?',tipo:'select',opciones:['Automóvil','Motocicleta','Bicicleta','Transporte público','Peatón','Varios','No sé']},
+   {id:'afectacion',label:'¿Hubo daños materiales o personas afectadas?',tipo:'select',opciones:['Solo daños materiales','Personas afectadas','Ambos','No lo sé','Prefiero no responder']},
+   {id:'contexto',label:'¿En qué tipo de vía ocurrió?',tipo:'select',opciones:['Avenida','Calle','Carretera','Intersección','Otro','No sé']}
+  ],
+  libertad:[
+   {id:'medio',label:'¿En qué contexto ocurrió?',tipo:'select',opciones:['Presencial','Por teléfono','Por internet','Otro','Prefiero no responder']},
+   {id:'apoyo',label:'¿Solicitaste apoyo u orientación?',tipo:'select',opciones:['Sí','No','Prefiero no responder']}
+  ],
+  otros:[
+   {id:'lugar',label:'¿En qué entorno ocurrió?',tipo:'select',opciones:['Vivienda','Vía pública','Local comercial','Entorno digital','Otro','No sé']},
+   {id:'impacto',label:'¿Qué se vio afectado?',tipo:'select',opciones:['Bienes','Convivencia o tranquilidad','Medio ambiente','Otro','Prefiero no responder']}
+  ]
+ };
+ function categoriaContextual(){
+   return {'Patrimonio':'patrimonio','Seguridad personal':'seguridad','Violencia familiar':'familiar','Delitos informáticos':'digital','Seguridad vial':'vial','Libertad personal':'libertad','Otros':'otros'}[$('categoria').value]||null;
+ }
+ function mostrarPreguntasContextuales(){
+   const contenedor=$('preguntas-contextuales');
+   const grupo=categoriaContextual(),subtipo=$('tipo').value;
+   contenedor.replaceChildren();
+   if(!grupo){
+     $('detalles-contextuales-ayuda').textContent='Selecciona primero una categoría en el paso 1. Estas preguntas son opcionales.';
+     return;
+   }
+   const lista=(preguntasPorGrupo[grupo]||[]).filter(q=>!(q.id==='vivienda'&&grupo==='patrimonio'&&!['Robo','Hurto','Daños materiales'].includes(subtipo)));
+   $('detalles-contextuales-ayuda').textContent='Preguntas orientativas para '+$('categoria').value.toLowerCase()+(subtipo?' · '+subtipo:'')+'. Puedes dejarlas en blanco o elegir «Prefiero no responder».';
+   for(const pregunta of lista){
+     const col=document.createElement('div');col.className='col-md-6 contextual-field';
+     const label=document.createElement('label'),id='extra-'+pregunta.id;
+     label.htmlFor=id;label.textContent=pregunta.label;
+     let campo;
+     if(pregunta.tipo==='select'){
+       campo=document.createElement('select');campo.className='form-select';
+       campo.add(new Option('Seleccionar (opcional)',''));
+       for(const opcion of pregunta.opciones)campo.add(new Option(opcion,opcion));
+     }else{
+       campo=document.createElement('input');campo.type='text';campo.className='form-control';
+       campo.maxLength=pregunta.max||100;campo.placeholder=pregunta.placeholder||'Escribe aquí si lo sabes';
+     }
+     campo.id=id;campo.dataset.detalleEtiqueta=pregunta.label;campo.autocomplete='off';
+     col.append(label,campo);contenedor.append(col);
+   }
+   $('detalles-contextuales-aviso').textContent='Estas respuestas se incluirán en el resumen antes de confirmar tu denuncia de prueba.';
+ }
+ function recogerDetallesContextuales(){
+   return [...document.querySelectorAll('#preguntas-contextuales [data-detalle-etiqueta]')]
+     .map(campo=>[campo.dataset.detalleEtiqueta,campo.value.trim()])
+     .filter(([etiqueta,valor])=>valor&&valor!=='Prefiero no responder');
+ }
+ $('tipo').addEventListener('change',mostrarPreguntasContextuales);
+ $('categoria').addEventListener('change',mostrarPreguntasContextuales);
+ mostrarPreguntasContextuales();
+
  document.querySelectorAll('[name="conVehiculo"]').forEach(r=>r.onchange=()=>{$('datos-vehiculo').hidden=document.querySelector('[name="conVehiculo"]:checked').value!=='SI';});
  if(modalidad==='ANONIMA'){$('aviso-modalidad').textContent='Tu denuncia será anónima. Evita escribir datos que permitan identificarte.';$('ayuda-descripcion').textContent='Describe lo sucedido evitando incluir tu nombre o cualquier información que pueda identificarte.';$('informacion-adicional').remove();$('aviso-evidencias').textContent='Comprueba que las fotos o videos no revelen tu identidad si deseas mantener el anonimato.';}else{$('aviso-modalidad').textContent='Has ingresado con una identidad de prueba de ID Perú. Completa los datos del incidente.';}
  // Navegación stepper: una sola sección visible; valida los datos del paso actual.
@@ -161,6 +241,6 @@ if($('denuncia-form')){
    });
    window.addEventListener('resize',()=>{if(paso===1)mapa.invalidateSize({pan:false});});
  }else{$('mapa').textContent='Mapa no disponible.';$('mapa-ayuda').textContent='Puedes continuar indicando la dirección o referencia del incidente.';}
- $('denuncia-form').onsubmit=e=>{e.preventDefault();$('form-error').textContent='';if(!validarPaso(3))return;const f=Object.fromEntries(new FormData(e.target));const t=ahora();if(f.fecha+'T'+f.hora>t.fecha+'T'+t.hora){$('form-error').textContent='La fecha y hora del hecho no pueden ser futuras.';$('form-error').focus();return;}if(Boolean(f.latitud)!==Boolean(f.longitud)){$('form-error').textContent='Ingrese ambas coordenadas o deje ambas vacías.';return;}datos={...f,correo:modalidad==='ANONIMA'?'':f.correo,victima:modalidad==='ANONIMA'?'':f.victima,denunciado:modalidad==='ANONIMA'?'':f.denunciado,modalidad,solicitud,fechaHecho:f.fecha+'T'+f.hora+':00',latitud:f.latitud===''?null:Number(f.latitud),longitud:f.longitud===''?null:Number(f.longitud),confirmado:true};const resumen=$('resumen');resumen.replaceChildren();const campos={'Modalidad':modalidad==='ANONIMA'?'Sin identificarme':'Identificada (simulada)','Categoría':$('categoria').value,'Subcategoría':f.tipo,'Fecha y hora del hecho':f.fecha+' '+f.hora,'Departamento':f.departamento,'Provincia':f.provincia,'Distrito':f.distrito,'Dirección':f.direccion,'Coordenadas':f.latitud?f.latitud+', '+f.longitud:'No indicadas','Descripción':f.descripcion,'Vehículo involucrado':f.conVehiculo==='SI'?[f.placaVehiculo,f.colorVehiculo,f.marcaModeloVehiculo,f.descripcionVehiculo].filter(Boolean).join(' · ')||'Sí, sin detalles':'No',...(modalidad==='IDENTIFICADA'?{'Víctima':f.victima||'No indicada','Denunciado':f.denunciado||'No indicado'}:{}),'Correo':modalidad==='ANONIMA'?'No solicitado':f.correo||'No indicado','Evidencias':archivos.map(a=>a.name).join('\n')||'Sin archivos'};for(const [k,v]of Object.entries(campos)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;resumen.append(dt,dd);}$('confirmar-datos').checked=false;$('submit-error').textContent='';$('revision').showModal();};
+ $('denuncia-form').onsubmit=e=>{e.preventDefault();$('form-error').textContent='';if(!validarPaso(3))return;const f=Object.fromEntries(new FormData(e.target));const t=ahora();if(f.fecha+'T'+f.hora>t.fecha+'T'+t.hora){$('form-error').textContent='La fecha y hora del hecho no pueden ser futuras.';$('form-error').focus();return;}if(Boolean(f.latitud)!==Boolean(f.longitud)){$('form-error').textContent='Ingrese ambas coordenadas o deje ambas vacías.';return;}const detallesExtra=recogerDetallesContextuales();const complemento=detallesExtra.length?'\n\nDetalles complementarios:\n'+detallesExtra.map(([etiqueta,valor])=>etiqueta+': '+valor).join('\n'):'';if((f.descripcion+complemento).length>4000){$('form-error').textContent='El relato y los detalles complementarios no deben superar 4000 caracteres. Resume el texto o deja algunas respuestas opcionales en blanco.';$('form-error').focus();return;}f.descripcion+=complemento;datos={...f,correo:modalidad==='ANONIMA'?'':f.correo,victima:modalidad==='ANONIMA'?'':f.victima,denunciado:modalidad==='ANONIMA'?'':f.denunciado,modalidad,solicitud,fechaHecho:f.fecha+'T'+f.hora+':00',latitud:f.latitud===''?null:Number(f.latitud),longitud:f.longitud===''?null:Number(f.longitud),confirmado:true};const resumen=$('resumen');resumen.replaceChildren();const campos={'Modalidad':modalidad==='ANONIMA'?'Sin identificarme':'Identificada (simulada)','Categoría':$('categoria').value,'Subcategoría':f.tipo,'Fecha y hora del hecho':f.fecha+' '+f.hora,'Departamento':f.departamento,'Provincia':f.provincia,'Distrito':f.distrito,'Dirección':f.direccion,'Coordenadas':f.latitud?f.latitud+', '+f.longitud:'No indicadas','Descripción':f.descripcion,'Vehículo involucrado':f.conVehiculo==='SI'?[f.placaVehiculo,f.colorVehiculo,f.marcaModeloVehiculo,f.descripcionVehiculo].filter(Boolean).join(' · ')||'Sí, sin detalles':'No',...(modalidad==='IDENTIFICADA'?{'Víctima':f.victima||'No indicada','Denunciado':f.denunciado||'No indicado'}:{}),'Correo':modalidad==='ANONIMA'?'No solicitado':f.correo||'No indicado','Evidencias':archivos.map(a=>a.name).join('\n')||'Sin archivos'};for(const [k,v]of Object.entries(campos)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;resumen.append(dt,dd);}$('confirmar-datos').checked=false;$('submit-error').textContent='';$('revision').showModal();};
  $('enviar').onclick=async()=>{if(enviando)return;if(!$('confirmar-datos').checked){$('submit-error').textContent='Marque la casilla para confirmar que revisó la información.';return;}const form=new FormData();form.append('datos',new Blob([JSON.stringify(datos)],{type:'application/json'}));archivos.forEach(f=>form.append('archivos',f));enviando=true;$('enviar').disabled=true;$('enviar').textContent='Guardando…';$('submit-error').textContent='';try{const r=await api('/api/denuncias',{method:'POST',body:form});location.href='/confirmacion';}catch(e){$('submit-error').textContent=e.message;enviando=false;$('enviar').disabled=false;$('enviar').textContent='Confirmar denuncia';}};
 }
