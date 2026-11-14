@@ -5,6 +5,7 @@ if($('denuncia-form')){
  if(modalidad==='IDENTIFICADA'){
    api('/api/identidad-demo/perfil').then(perfil=>{
      $('nombre-identificado').textContent=perfil.nombre;
+     $('documento-identificado').textContent=perfil.documento;
      if($('correo')&&perfil.correo){$('correo').value=perfil.correo;}
      $('perfil-identificado').hidden=false;
      $('modo').textContent='Modalidad identificada (simulada) · '+perfil.nombre;
