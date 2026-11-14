@@ -75,7 +75,7 @@ public class IdentidadDemoController {
     }
 
     @PostMapping("/confirmar")
-    public Map<String,String> confirmar(@RequestBody Map<String,String> datos) {
+    public Map<String,String> confirmar(@RequestBody Map<String,String> datos, HttpSession session) {
         // Solo nombres inventados: prohibido introducir datos de identidad reales.
         String nombre = java.util.Objects.toString(datos.get("nombre"),"").trim();
         String apellido = java.util.Objects.toString(datos.get("apellido"),"").trim();
@@ -84,6 +84,7 @@ public class IdentidadDemoController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Escribe un nombre y apellido ficticios válidos (2 a 40 caracteres).");
         if(!retos.confirmar(datos.get("token"),nombre,apellido))
             throw new ResponseStatusException(HttpStatus.GONE,"El QR caducó, ya fue confirmado o no es válido.");
+        session.setAttribute("identidad",new String[]{"80000001",nombre+" "+apellido});
         return Map.of("estado","CONFIRMADO","nombre",nombre+" "+apellido);
     }
 }
