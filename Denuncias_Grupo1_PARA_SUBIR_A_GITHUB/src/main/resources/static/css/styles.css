@@ -106,3 +106,17 @@ body.contrast .contextual-section h3,body.contrast .contextual-section .small{co
 body.contrast #busqueda-avanzada,body.contrast #detalle-denuncia{background:#101010!important;color:#fff!important;border:2px solid #fff!important}
 body.contrast #detalle-denuncia dt{color:#ffe66b!important}
 @media(max-width:600px){#detalle-denuncia{padding:14px}#detalle-denuncia .detalle-datos{grid-template-columns:1fr;gap:3px}#detalle-denuncia .detalle-datos dd{margin-bottom:12px}}
+
+
+/* Navegación por pantallas dentro del portal administrativo */
+.admin-nav{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 24px;padding-bottom:12px;border-bottom:1px solid #dce5ec}
+.admin-nav-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border:1px solid #cbd5df;background:#f6f8fb;color:#18354c;border-radius:10px;font-weight:750;text-decoration:none;min-height:46px}
+.admin-nav-link:hover,.admin-nav-link:focus-visible{color:#a41d2a;border-color:#b52432;background:#fff}
+.admin-nav-link[aria-current="page"]{background:#b52432;color:#fff;border-color:#b52432;box-shadow:0 4px 12px #b5243225}
+.admin-stat-section{margin:25px 0;padding-top:14px;border-top:1px solid #dbe4ec}
+.admin-stat-section>h3{font-size:1.25rem}
+.admin-stat-section .chart-card h4{font-size:1.05rem}
+body.contrast .admin-nav{border-color:#fff!important}
+body.contrast .admin-nav-link{background:#111!important;color:#fff!important;border:2px solid #fff!important}
+body.contrast .admin-nav-link[aria-current="page"]{background:#ffe66b!important;color:#000!important;border-color:#ffe66b!important}
+@media(max-width:650px){.admin-nav{flex-direction:column}.admin-nav-link{width:100%}}
