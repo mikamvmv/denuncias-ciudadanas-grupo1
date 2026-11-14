@@ -46,9 +46,9 @@ if(document.getElementById('confirmar-identidad-demo')){
    e.preventDefault();
    const boton=form.querySelector('button');boton.disabled=true;
    try{
-     const respuesta=await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim(),correo:document.getElementById('correo-demo').value.trim()})});
+     const respuesta=await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim(),identificador:document.getElementById('dni-demo').value.trim(),correo:document.getElementById('correo-demo').value.trim()})});
      form.hidden=true;
-     resultado.textContent='Datos guardados. Identificador asignado: '+(respuesta.identificador||'—')+'. Abriendo tu formulario…';
+     resultado.textContent='Datos guardados. Identificador registrado: '+(respuesta.identificador||'—')+'. Abriendo tu formulario…';
      location.assign('/formulario?modalidad=IDENTIFICADA');
    }catch(error){resultado.textContent=error.message;boton.disabled=false;}
  });
