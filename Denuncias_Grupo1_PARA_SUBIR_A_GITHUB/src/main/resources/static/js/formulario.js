@@ -219,82 +219,97 @@ if($('denuncia-form')){
  $('provincia').addEventListener('change',reiniciarDistrito);
  $('distrito').addEventListener('change',buscarDistrito);
 
- // La ubicación solo se consulta después de una acción explícita del usuario.
- // La ubicación actual no siempre es la ubicación del hecho denunciado.
+ // Geolocalización opcional: completa selects y dirección a partir de GPS y geocodificación.
  let indicadorGps=null;
- function nombreNormalizadoGps(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(distrito|provincia|departamento|region) (de |del )?/,'').replace(/[^a-z0-9]/g,'');}
- function coincidenciaGps(opciones,candidatos){
-   const normalizados=candidatos.filter(Boolean).map(nombreNormalizadoGps);
-   return opciones.find(v=>normalizados.includes(nombreNormalizadoGps(v)))||'';
+ const normalizarUbicacion=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+   .replace(/^(distrito|provincia|departamento|region|municipalidad|ciudad) (de |del )?/,'')
+   .replace(/[^a-z0-9]/g,'');
+ function ubigeoPorDireccion(a){
+   const ds=[a.city_district,a.municipality,a.suburb,a.town,a.village,a.city,a.neighbourhood,a.quarter];
+   const ps=[a.county,a.state_district,a.province,a.city];
+   const rs=[a.state,a.region,a.province];
+   const coincide=(candidatos,nombre)=>candidatos.some(v=>v&&normalizarUbicacion(v)===normalizarUbicacion(nombre));
+   const encontrados=[];
+   for(const [departamento,provincias] of Object.entries(ubicaciones)){
+     for(const [provincia,distritos] of Object.entries(provincias)){
+       for(const distrito of distritos){
+         if(!coincide(ds,distrito))continue;
+         let certeza=3;
+         if(coincide(ps,provincia))certeza+=5;
+         if(coincide(rs,departamento))certeza+=5;
+         if(departamento==='Lima'&&provincia==='Lima'&&normalizarUbicacion(a.city)==='lima')certeza+=2;
+         encontrados.push({departamento,provincia,distrito,certeza});
+       }
+     }
+   }
+   encontrados.sort((a,b)=>b.certeza-a.certeza);
+   if(!encontrados.length||(encontrados.length>1&&encontrados[0].certeza===encontrados[1].certeza))return null;
+   return encontrados[0];
  }
- function posicionNavegador(){
-   return new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,
-     {enableHighAccuracy:true,timeout:15000,maximumAge:0}));
+ function direccionDesdeGps(a){
+   const calle=a.road||a.pedestrian||a.residential||a.footway||a.path||a.cycleway||'';
+   const principal=[calle,a.house_number].filter(Boolean).join(' ').trim();
+   return principal||[a.neighbourhood||a.quarter||'',a.suburb||''].filter(Boolean).join(', ').trim();
  }
  $('usar-ubicacion-actual').onclick=async()=>{
-   const btn=$('usar-ubicacion-actual');
+   const boton=$('usar-ubicacion-actual');
    if(!navigator.geolocation){
-     $('mapa-ayuda').textContent='Este navegador no permite conocer la ubicación. Puedes seleccionar un punto en el mapa o escribir la dirección.';
+     $('mapa-ayuda').textContent='Tu navegador no admite el servicio de ubicación. Completa los campos manualmente.';
      return;
    }
-   btn.disabled=true;
-   $('mapa-ayuda').textContent='Solicitando permiso para consultar tu ubicación actual…';
+   boton.disabled=true;
+   $('mapa-ayuda').textContent='Solicitando permiso para obtener tu ubicación…';
    try{
-     const ubicacion=await posicionNavegador();
-     const lat=ubicacion.coords.latitude,lng=ubicacion.coords.longitude;
-     if(!Number.isFinite(lat)||!Number.isFinite(lng))throw Error('Coordenadas no disponibles');
-     if(!mapa){
-       $('mapa-ayuda').textContent='Ubicación recibida, pero el mapa no está disponible. Escribe la dirección manualmente.';
+     const posicion=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,
+       {enableHighAccuracy:true,timeout:18000,maximumAge:0}));
+     const lat=posicion.coords.latitude,lng=posicion.coords.longitude;
+     if(!Number.isFinite(lat)||!Number.isFinite(lng))throw Error('Coordenadas inválidas');
+     const punto=window.L?L.latLng(lat,lng):{lat,lng};
+     if(mapa){
+       if(indicadorGps)mapa.removeLayer(indicadorGps);
+       indicadorGps=L.circle(punto,{radius:Math.max(15,Math.min(posicion.coords.accuracy||50,1000)),
+         color:'#146ba6',weight:2,fillColor:'#1682c5',fillOpacity:.12,interactive:false}).addTo(mapa);
+       mapa.setMaxBounds(null);
+       mapa.setView(punto,16);
+       mapa.invalidateSize({pan:false});
+     }
+     $('mapa-ayuda').textContent='Ubicación detectada. Obteniendo departamento, provincia, distrito y dirección…';
+     let respuesta;
+     try{
+       respuesta=await geocodificar('reverse',{lat,lon:lng,format:'jsonv2',zoom:18,addressdetails:1,'accept-language':'es'});
+     }catch(e){
+       $('mapa-ayuda').textContent='El GPS detectó tu ubicación, pero no se pudo obtener la dirección. Completa departamento, provincia, distrito y dirección manualmente.';
        return;
      }
-     const punto=L.latLng(lat,lng);
-     if(indicadorGps)mapa.removeLayer(indicadorGps);
-     indicadorGps=L.circle(punto,{radius:Math.max(15,Math.min(ubicacion.coords.accuracy||50,1000)),
-        color:'#1167a8',weight:2,fillColor:'#1682c5',fillOpacity:.12,interactive:false}).addTo(mapa);
-     const distritoAnterior=$('distrito').value;
-     const ubicacionPrevia=Boolean($('departamento').value||$('provincia').value||distritoAnterior);
-     if(!ubicacionPrevia){
-       $('mapa-ayuda').textContent='Ubicación detectada. Buscando departamento, provincia y distrito…';
-       try{
-         const respuesta=await geocodificar('reverse',{lat,lon:lng,format:'jsonv2',zoom:16,
-           addressdetails:1,'accept-language':'es'});
-         const a=respuesta.address||{};
-         const dep=coincidenciaGps(Object.keys(ubicaciones),[a.state,a.region,a.province]);
-         const prov=dep?coincidenciaGps(Object.keys(ubicaciones[dep]),[a.county,a.state_district,a.province]):'';
-         const dis=prov?coincidenciaGps(ubicaciones[dep][prov],[a.city_district,a.suburb,a.municipality,a.town,a.village,a.city,a.neighbourhood]):'';
-         if(dep&&prov&&dis){
-           $('departamento').value=dep;$('departamento').dispatchEvent(new Event('change'));
-           $('provincia').value=prov;$('provincia').dispatchEvent(new Event('change'));
-           $('distrito').value=dis;
-           await buscarDistrito();
-         }else{
-           mapa.setView(punto,16);
-           $('mapa-ayuda').textContent='Ubicación detectada, pero no se pudo identificar con seguridad el distrito en el catálogo. Selecciónalo manualmente para registrar el punto.';
-           return;
-         }
-       }catch(error){
-         mapa.setView(punto,16);
-         $('mapa-ayuda').textContent='Ubicación detectada, pero no fue posible obtener el distrito. Selecciona departamento, provincia y distrito manualmente.';
-         return;
-       }
-     }else if($('departamento').value&&$('provincia').value&&distritoAnterior&&!limiteDistrito){
+     const a=respuesta.address||{};
+     const ubi=ubigeoPorDireccion(a),direccion=direccionDesdeGps(a);
+     if(ubi){
+       $('departamento').value=ubi.departamento;
+       $('departamento').dispatchEvent(new Event('change',{bubbles:true}));
+       $('provincia').value=ubi.provincia;
+       $('provincia').dispatchEvent(new Event('change',{bubbles:true}));
+       $('distrito').value=ubi.distrito;
        await buscarDistrito();
      }
-     if(limiteDistrito&&estaDentroDistrito(punto)){
-       mapa.setView(punto,Math.max(mapa.getZoom(),16));
+     if(direccion){
+       $('direccion').value=direccion.slice(0,250);
+       $('direccion').dispatchEvent(new Event('input',{bubbles:true}));
+     }
+     if(ubi&&mapa&&limiteDistrito&&estaDentroDistrito(punto)){
        mapa.fire('click',{latlng:punto});
+       mapa.setView(punto,Math.max(16,mapa.getZoom()));
+       $('mapa-ayuda').textContent='Se completaron departamento, provincia, distrito y dirección aproximada. Revisa que correspondan al lugar del incidente.';
+     }else if(ubi){
+       $('mapa-ayuda').textContent='Se completaron departamento, provincia y distrito'+(direccion?', además de una dirección aproximada':'')+'. No se guardaron coordenadas porque no se pudo comprobar el límite cartográfico del distrito. Puedes confirmar o corregir los campos.';
      }else{
-       if(!limiteDistrito){mapa.setView(punto,16);}
-       $('mapa-ayuda').textContent='Tu ubicación actual está fuera del distrito elegido o no se encontró un límite fiable. No se guardaron esas coordenadas. Comprueba el distrito o marca manualmente el lugar del incidente.';
+       $('mapa-ayuda').textContent=(direccion?'Se completó la dirección aproximada. ':'')+'No se pudo reconocer con seguridad el distrito en el catálogo del proyecto. Selecciona departamento, provincia y distrito manualmente.';
      }
    }catch(error){
-     const codigo=error&&error.code;
-     $('mapa-ayuda').textContent=codigo===1?
-       'No se concedió permiso de ubicación. Puedes continuar usando el mapa manualmente.':
-       codigo===2?'No se pudo determinar tu ubicación. Revisa el GPS o usa el mapa manualmente.':
-       codigo===3?'La ubicación tardó demasiado. Intenta otra vez o marca el punto manualmente.':
-       'No fue posible obtener tu ubicación. Puedes indicar el incidente manualmente.';
-   }finally{btn.disabled=false;}
+     $('mapa-ayuda').textContent=error.code===1?'No autorizaste el acceso a la ubicación. Puedes completar los campos manualmente.':
+       error.code===2?'No se pudo obtener la posición. Revisa el GPS y vuelve a intentarlo.':
+       error.code===3?'La solicitud de ubicación tardó demasiado. Intenta nuevamente.':
+       'No se pudo completar tu ubicación. Escribe la dirección manualmente.';
+   }finally{boton.disabled=false;}
  };
  if(window.L){
    mapa=L.map('mapa').setView([-12.12,-77.03],11);
