@@ -90,3 +90,19 @@ body.contrast .leaflet-control-attribution a{color:#183cb0!important}
 body.contrast .contextual-section{background:#101010!important;border:2px solid #fff!important;color:#fff!important}
 body.contrast .contextual-section h3,body.contrast .contextual-section .small{color:#fff!important}
 @media(max-width:480px){.contextual-section{padding:15px 12px}}
+
+
+/* Panel avanzado de gestión: filtros y detalles legibles en escritorio y móvil. */
+#busqueda-avanzada{background:#f7f9fb;padding:18px;border:1px solid #dce4eb;border-radius:12px;margin:14px 0 16px}
+#busqueda-avanzada label{display:block;margin-bottom:5px;font-weight:650}
+#detalle-denuncia{width:min(94vw,850px);max-height:88vh;padding:26px;border:1px solid #b5c0cc;border-radius:14px;box-shadow:0 15px 70px #17233145}
+#detalle-denuncia::backdrop{background:#0d1825a8}
+#detalle-denuncia .dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#detalle-denuncia .detalle-datos{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:9px 16px;padding-top:12px}
+#detalle-denuncia .detalle-datos dt{font-weight:700;color:#344759}
+#detalle-denuncia .detalle-datos dd{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#detalle-denuncia h3{font-size:1.12rem;margin:20px 0 10px}
+#detalle-denuncia li{margin:8px 0;overflow-wrap:anywhere}
+body.contrast #busqueda-avanzada,body.contrast #detalle-denuncia{background:#101010!important;color:#fff!important;border:2px solid #fff!important}
+body.contrast #detalle-denuncia dt{color:#ffe66b!important}
+@media(max-width:600px){#detalle-denuncia{padding:14px}#detalle-denuncia .detalle-datos{grid-template-columns:1fr;gap:3px}#detalle-denuncia .detalle-datos dd{margin-bottom:12px}}
