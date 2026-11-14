@@ -3,11 +3,11 @@
 <body data-page="verificacion-demo"><header th:replace="~{fragmentos/base :: header}"></header>
 <main id="contenido" class="container page" tabindex="-1">
 <section class="identity text-center" style="max-width:580px;margin:auto">
-<h1>REGISTRO DE IDENTIFICACIÓN</h1>
+<h1 id="titulo-verificacion-demo">REGISTRO DE IDENTIFICACIÓN</h1>
 <p><strong>Proyecto universitario · Grupo 3</strong></p>
-<p>Completa tus datos de prueba para continuar con el registro de una denuncia identificada.</p>
+<p id="verificacion-demo-intro">Completa tus datos de prueba. Al confirmar, la computadora que mostró el QR continuará con el formulario de denuncia.</p>
 <p>Prototipo universitario: no verifica identidades, no consulta RENIEC y no pertenece al servicio oficial ID Perú.</p>
-<div class="info-card text-start my-4">
+<div class="info-card text-start my-4" id="verificacion-demo-explicacion">
 <p><strong>Información del denunciante</strong></p>
 <p class="small">Introduce nombres inventados para esta prueba (por ejemplo, Ana Prueba). No uses nombres reales, DNI, correo, teléfono ni contraseña.</p>
 </div>
@@ -23,7 +23,7 @@
 <button type="submit" class="btn btn-primary mt-3">Guardar y continuar a la denuncia</button>
 </form>
 <p id="resultado-verificacion" role="status" aria-live="polite"></p>
-<p class="small">Luego de confirmar, vuelve a la computadora. La pantalla de registro avanzará automáticamente.</p>
+<p class="small">Esta página del celular únicamente confirma el registro. Los pasos de la denuncia se realizan en la computadora que generó el código QR.</p>
 </section></main>
 <div th:replace="~{fragmentos/base :: apoyo}"></div>
 <script src="/js/identidad-demo.js" defer></script>
