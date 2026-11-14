@@ -7,7 +7,7 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Solo prueba académica: no valida identidad con RENIEC ni ID Perú. */
+/** Simulación académica: no valida identidad oficial ni solicita un DNI real. */
 @Service
 public class IdentidadDemoService {
     private static final long VIGENCIA_SEGUNDOS = 300;
@@ -16,11 +16,9 @@ public class IdentidadDemoService {
 
     private static class Reto {
         final Instant vence = Instant.now().plusSeconds(VIGENCIA_SEGUNDOS);
-        volatile boolean aprobado;
+        volatile String nombreFicticio;
     }
-
     public String nuevo() {
-        // Limpieza oportunista para no retener retos caducados.
         retos.entrySet().removeIf(e -> Instant.now().isAfter(e.getValue().vence));
         byte[] bytes = new byte[24];
         aleatorio.nextBytes(bytes);
@@ -28,7 +26,6 @@ public class IdentidadDemoService {
         retos.put(token, new Reto());
         return token;
     }
-
     public String estado(String token) {
         Reto reto = token == null ? null : retos.get(token);
         if (reto == null) return "INVALIDO";
@@ -36,23 +33,30 @@ public class IdentidadDemoService {
             retos.remove(token);
             return "VENCIDO";
         }
-        return reto.aprobado ? "CONFIRMADO" : "PENDIENTE";
+        return reto.nombreFicticio != null ? "CONFIRMADO" : "PENDIENTE";
     }
-
-    public boolean confirmar(String token) {
+    public boolean confirmar(String token, String nombre, String apellido) {
         Reto reto = token == null ? null : retos.get(token);
         if (reto == null || !Instant.now().isBefore(reto.vence)) return false;
+        String nombreCompleto = nombre.strip() + " " + apellido.strip();
         synchronized (reto) {
-            if (reto.aprobado) return false;
-            reto.aprobado = true;
+            if (reto.nombreFicticio != null) return false;
+            reto.nombreFicticio = nombreCompleto;
             return true;
         }
     }
-
+    public String consumirNombre(String token) {
+        Reto reto = token == null ? null : retos.get(token);
+        if (reto == null || !Instant.now().isBefore(reto.vence)) return null;
+        synchronized (reto) {
+            String nombre = reto.nombreFicticio;
+            if (nombre != null) retos.remove(token);
+            return nombre;
+        }
+    }
     public void eliminar(String token) {
         if (token != null) retos.remove(token);
     }
-
     public long segundosRestantes(String token) {
         Reto reto = token == null ? null : retos.get(token);
         if (reto == null) return 0;
