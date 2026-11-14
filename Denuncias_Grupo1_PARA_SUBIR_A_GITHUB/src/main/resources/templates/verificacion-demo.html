@@ -16,7 +16,9 @@
 <input id="nombre-demo" name="nombre" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Ana">
 <label for="apellido-demo">Apellidos *</label>
 <input id="apellido-demo" name="apellido" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Prueba">
-<label for="dni-demo">Identificador de prueba</label><input id="dni-demo" name="dni" class="form-control" type="text" value="Se asignará automáticamente al guardar" readonly aria-describedby="dni-ayuda"><p class="small" id="dni-ayuda">El sistema asignará un número único de 8 dígitos (ej.: 81000001, 81000002). No necesitas introducir tu DNI real.</p><label for="correo-demo">Correo electrónico (opcional)</label><input id="correo-demo" name="correo" type="email" class="form-control" maxlength="150" autocomplete="off" placeholder="ejemplo@example.invalid"><p class="small">Para esta práctica utiliza únicamente un correo de ejemplo terminado en @example.invalid.</p>
+<label for="dni-demo">Identificador de 8 cifras *</label>
+<input id="dni-demo" name="identificador" class="form-control" type="text" inputmode="numeric" minlength="8" maxlength="8" pattern="[0-9]{8}" placeholder="Ej.: 82736490" autocomplete="off" required aria-describedby="dni-ayuda">
+<p class="small" id="dni-ayuda">Elige un número de ocho cifras para las pruebas. Este identificador no es un DNI oficial. Si registras otra denuncia, usa el mismo número y los mismos nombres de prueba para asociarlas.</p><label for="correo-demo">Correo electrónico (opcional)</label><input id="correo-demo" name="correo" type="email" class="form-control" maxlength="150" autocomplete="off" placeholder="ejemplo@example.invalid"><p class="small">Para esta práctica utiliza únicamente un correo de ejemplo terminado en @example.invalid.</p>
 <label class="confirm-check"><input type="checkbox" id="consentimiento-demo" required> Entiendo que esta es una simulación académica y que utilizaré únicamente datos inventados.</label>
 <button type="submit" class="btn btn-primary mt-3">Guardar y continuar a la denuncia</button>
 </form>
