@@ -2,6 +2,15 @@
 if($('denuncia-form')){
  const modalidad=new URLSearchParams(location.search).get('modalidad')==='IDENTIFICADA'?'IDENTIFICADA':'ANONIMA';
  $('modo').textContent=modalidad==='ANONIMA'?'Modalidad: sin identificarme':'Modalidad: identificada · Ciudadano de demostración';
+ if(modalidad==='IDENTIFICADA'){
+   api('/api/identidad-demo/perfil').then(perfil=>{
+     $('nombre-identificado').textContent=perfil.nombre;
+     $('perfil-identificado').hidden=false;
+     $('modo').textContent='Modalidad identificada (simulada) · '+perfil.nombre;
+   }).catch(()=>{
+     location.replace('/identificacion');
+   });
+ }
  const solicitud=crypto.randomUUID();let archivos=[],datos=null,enviando=false;
  let tiposPermitidos=[];const grupos={"Patrimonio": ["Robo", "Hurto", "Estafa", "Daños materiales", "Apropiación ilícita", "Receptación"], "Seguridad personal": ["Extorsión", "Amenazas", "Agresiones", "Lesiones", "Violencia", "Acoso"], "Violencia familiar": ["Violencia física", "Violencia psicológica", "Violencia económica", "Violencia familiar"], "Delitos informáticos": ["Fraude informático", "Suplantación de identidad", "Acceso ilícito", "Estafa por internet"], "Seguridad vial": ["Accidente de tránsito", "Conducción temeraria", "Fuga tras accidente"], "Privación de la libertad": ["Secuestro", "Coacción", "Trata de personas"], "Otros": ["Daño al ambiente", "Perturbación de tranquilidad", "Otros"]};
  api('/api/tipos').then(tipos=>{tiposPermitidos=tipos;}).catch(e=>$('form-error').textContent=e.message);
