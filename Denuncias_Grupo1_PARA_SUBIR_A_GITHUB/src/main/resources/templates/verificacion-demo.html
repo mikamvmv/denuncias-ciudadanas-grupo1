@@ -6,7 +6,7 @@
 <h1>REGISTRO DE IDENTIFICACIÓN</h1>
 <p><strong>Proyecto universitario · Grupo 3</strong></p>
 <p>Completa tus datos de prueba para continuar con el registro de una denuncia identificada.</p>
-<p>Esto <strong>no</strong> verifica tu identidad, no consulta RENIEC y no pertenece al servicio oficial ID Perú.</p>
+<p>Prototipo universitario: no verifica identidades, no consulta RENIEC y no pertenece al servicio oficial ID Perú.</p>
 <div class="info-card text-start my-4">
 <p><strong>Información del denunciante</strong></p>
 <p class="small">Introduce nombres inventados para esta prueba (por ejemplo, Ana Prueba). No uses nombres reales, DNI, correo, teléfono ni contraseña.</p>
@@ -16,7 +16,7 @@
 <input id="nombre-demo" name="nombre" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Ana">
 <label for="apellido-demo">Apellidos *</label>
 <input id="apellido-demo" name="apellido" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Prueba">
-<label for="dni-demo">DNI *</label><input id="dni-demo" name="dni" type="text" class="form-control" inputmode="numeric" maxlength="8" pattern="80000001" value="80000001" required aria-describedby="dni-ayuda"><p class="small" id="dni-ayuda">Número de prueba reservado: 80000001. No ingreses un DNI real.</p><label for="correo-demo">Correo electrónico (opcional)</label><input id="correo-demo" name="correo" type="email" class="form-control" maxlength="150" autocomplete="off" placeholder="ejemplo@example.invalid"><p class="small">Para esta práctica utiliza únicamente un correo de ejemplo terminado en @example.invalid.</p>
+<label for="dni-demo">Identificador de prueba</label><input id="dni-demo" name="dni" class="form-control" type="text" value="Se asignará automáticamente al guardar" readonly aria-describedby="dni-ayuda"><p class="small" id="dni-ayuda">El sistema asignará un número único de 8 dígitos (ej.: 81000001, 81000002). No necesitas introducir tu DNI real.</p><label for="correo-demo">Correo electrónico (opcional)</label><input id="correo-demo" name="correo" type="email" class="form-control" maxlength="150" autocomplete="off" placeholder="ejemplo@example.invalid"><p class="small">Para esta práctica utiliza únicamente un correo de ejemplo terminado en @example.invalid.</p>
 <label class="confirm-check"><input type="checkbox" id="consentimiento-demo" required> Entiendo que esta es una simulación académica y que utilizaré únicamente datos inventados.</label>
 <button type="submit" class="btn btn-primary mt-3">Guardar y continuar a la denuncia</button>
 </form>
