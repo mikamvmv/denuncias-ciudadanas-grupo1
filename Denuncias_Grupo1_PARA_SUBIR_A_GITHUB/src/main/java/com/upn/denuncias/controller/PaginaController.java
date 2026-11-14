@@ -10,5 +10,6 @@ public class PaginaController {
  @GetMapping("/formulario") public String formulario(){return "formulario";}
  @GetMapping("/confirmacion") public String confirmacion(){return "confirmacion";}
  @GetMapping("/personal/dashboard") public String dashboard(){return "dashboard";}
+ @GetMapping("/personal/gestion") public String gestion(){return "gestion";}
  @GetMapping("/personal/login") public String login(){return "login";}
 }
