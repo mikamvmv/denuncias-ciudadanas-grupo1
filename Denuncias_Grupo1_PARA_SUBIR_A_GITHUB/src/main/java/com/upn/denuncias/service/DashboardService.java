@@ -18,7 +18,14 @@ public class DashboardService {
   for(var d:datos)meses.merge(YearMonth.from(d.fechaRegistro).toString(),1L,Long::sum);
   Map<String,Object> r=new LinkedHashMap<>();r.put("total",datos.size());r.put("atendidas",atendidas.size());r.put("pendientes",datos.size()-atendidas.size());
   r.put("promedioHoras",tiempos.isPresent()?Math.round(tiempos.getAsDouble()/60*10)/10.0:null);
-  r.put("porTipo",contar(datos,DenunciaService.TIPOS,d->d.tipo));r.put("porEstado",contar(datos,List.of("Pendiente","En revisión","Atendida"),d->d.estado));r.put("porMes",meses);r.put("desde",desde);r.put("hasta",hasta);return r;
+  r.put("porTipo",contar(datos,DenunciaService.TIPOS,d->d.tipo));r.put("porEstado",contar(datos,List.of("Pendiente","En revisión","Atendida"),d->d.estado));r.put("porModalidad",contar(datos,List.of("ANONIMA","IDENTIFICADA"),d->d.modalidad));
+  var porDistrito=new HashMap<String,Long>();
+  for(var d:datos)porDistrito.merge(d.distrito,1L,Long::sum);
+  Map<String,Long> distritos=new LinkedHashMap<>();
+  porDistrito.entrySet().stream().sorted((a,b)->Long.compare(b.getValue(),a.getValue())).limit(8)
+    .forEach(e->distritos.put(e.getKey(),e.getValue()));
+  r.put("porDistritos",distritos);
+  r.put("porMes",meses);r.put("desde",desde);r.put("hasta",hasta);return r;
  }
  private Map<String,Long> contar(List<Denuncia> datos,List<String> claves,Function<Denuncia,String> campo){Map<String,Long> m=new LinkedHashMap<>();claves.forEach(k->m.put(k,0L));datos.forEach(d->m.merge(campo.apply(d),1L,Long::sum));return m;}
 }
