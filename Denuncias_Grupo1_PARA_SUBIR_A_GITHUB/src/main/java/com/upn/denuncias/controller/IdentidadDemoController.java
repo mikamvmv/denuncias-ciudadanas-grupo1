@@ -58,11 +58,11 @@ public class IdentidadDemoController {
         String token = (String)session.getAttribute("retoIdentidad");
         String estado = retos.estado(token);
         if ("CONFIRMADO".equals(estado)) {
-            String nombreFicticio = retos.consumirNombre(token);
-            if (nombreFicticio == null) return Map.of("estado","INVALIDO");
-            session.setAttribute("identidad",new String[]{"80000001",nombreFicticio});
+            var perfil = retos.consumirPerfil(token);
+            if (perfil == null) return Map.of("estado","INVALIDO");
+            session.setAttribute("identidad",new String[]{perfil.numero(),perfil.nombre(),perfil.correo()});
             session.removeAttribute("retoIdentidad");
-            return Map.of("estado","CONFIRMADO","nombre",nombreFicticio);
+            return Map.of("estado","CONFIRMADO","nombre",perfil.nombre(),"identificador",perfil.numero());
         }
         return Map.of("estado",estado,"segundos",retos.segundosRestantes(token));
     }
@@ -70,7 +70,7 @@ public class IdentidadDemoController {
     @GetMapping("/perfil")
     public Map<String,String> perfil(HttpSession session) {
         String[] identidad=(String[])session.getAttribute("identidad");
-        if(identidad == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Completa la identificación ficticia.");
+        if(identidad == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Completa la identificación de prueba.");
         return Map.of("nombre",identidad[1],"documento",identidad[0],"correo",identidad.length>2?identidad[2]:"");
     }
 
@@ -82,15 +82,11 @@ public class IdentidadDemoController {
         if (nombre.length()<2 || apellido.length()<2 || nombre.length()>40 || apellido.length()>40
             || !nombre.matches("[\\p{L} .'-]+") || !apellido.matches("[\\p{L} .'-]+"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Escribe un nombre y apellido ficticios válidos (2 a 40 caracteres).");
-        String dni=java.util.Objects.toString(datos.get("dni"),"").trim();
         String correo=java.util.Objects.toString(datos.get("correo"),"").trim().toLowerCase(java.util.Locale.ROOT);
-        if (!"80000001".equals(dni))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Usa el DNI reservado para pruebas: 80000001.");
         if (correo.length()>150 || (!correo.isBlank() && !correo.matches("[a-z0-9._%+\\-]+@example\\.invalid")))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Usa un correo de ejemplo terminado en @example.invalid o deja el campo vacío.");
-        if(!retos.confirmar(datos.get("token"),nombre,apellido))
-            throw new ResponseStatusException(HttpStatus.GONE,"El QR caducó, ya fue confirmado o no es válido.");
-        session.setAttribute("identidad",new String[]{dni,nombre+" "+apellido,correo});
-        return Map.of("estado","CONFIRMADO","nombre",nombre+" "+apellido);
+        var perfil=retos.confirmar(datos.get("token"),nombre,apellido,correo);
+        session.setAttribute("identidad",new String[]{perfil.numero(),perfil.nombre(),perfil.correo()});
+        return Map.of("estado","CONFIRMADO","nombre",perfil.nombre(),"identificador",perfil.numero());
     }
 }
