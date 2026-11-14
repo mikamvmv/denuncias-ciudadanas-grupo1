@@ -27,6 +27,20 @@ public class AdministracionService {
         }).toList();
     }
 
+    @Transactional(readOnly=true)
+    public List<Map<String,Object>> historialCiudadano(String numero) {
+        if (numero == null || !numero.matches("81[0-9]{6}"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Ingresa un identificador de demostración válido.");
+        return denuncias.findByDocumentoOrderByFechaRegistroDesc(numero).stream().limit(100).map(d -> {
+            Map<String,Object> fila=new LinkedHashMap<>();
+            fila.put("codigo",d.codigo);
+            fila.put("tipo",d.tipo);
+            fila.put("estado",d.estado);
+            fila.put("fechaRegistro",d.fechaRegistro);
+            return fila;
+        }).toList();
+    }
+
     @Transactional
     public Map<String,Object> cambiarEstado(Long id, EstadoDTO cambio) {
         Denuncia d=denuncias.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Denuncia no encontrada"));
