@@ -43,28 +43,34 @@ public class IdentidadDemoService {
         return reto.perfil != null ? "CONFIRMADO" : "PENDIENTE";
     }
 
-    /** Guarda una identidad académica y asigna un número diferente mediante AUTO_INCREMENT de MySQL. */
-    public Perfil confirmar(String token, String nombres, String apellidos, String correo) {
+    /** Asocia el identificador escogido por el participante con su perfil de prueba.
+     *  El mismo número puede reutilizarse solo con nombres coincidentes.
+     *  No constituye verificación de identidad ni sirve como autenticación.
+     */
+    public Perfil confirmar(String token, String nombres, String apellidos, String correo, String numero) {
         Reto reto = token == null ? null : retos.get(token);
         if (reto == null || !Instant.now().isBefore(reto.vence))
             throw new IllegalArgumentException("El QR ya caducó o no es válido.");
+        if (numero == null || !numero.matches("[0-9]{8}"))
+            throw new IllegalArgumentException("Escribe exactamente ocho cifras para el identificador.");
         synchronized (reto) {
             if (reto.perfil != null)
                 throw new IllegalArgumentException("Este QR ya fue confirmado.");
-            GeneratedKeyHolder holder = new GeneratedKeyHolder();
-            jdbc.update(con -> {
-                var ps = con.prepareStatement(
-                    "INSERT INTO identidad_demo (nombres,apellidos,correo_ejemplo) VALUES (?,?,?)",
-                    Statement.RETURN_GENERATED_KEYS);
-                ps.setString(1,nombres);
-                ps.setString(2,apellidos);
-                ps.setString(3,correo.isBlank()?null:correo);
-                return ps;
-            },holder);
-            long id = Objects.requireNonNull(holder.getKey()).longValue();
-            if (id > 999999) throw new IllegalStateException("Capacidad de identificadores de prueba alcanzada.");
-            String numero = String.format(java.util.Locale.ROOT,"81%06d",id);
-            jdbc.update("UPDATE identidad_demo SET numero_demo=? WHERE id_demo=?",numero,id);
+            var existentes=jdbc.query(
+                "SELECT nombres,apellidos FROM identidad_demo WHERE numero_demo=? LIMIT 1",
+                (rs,i)->new String[]{rs.getString("nombres"),rs.getString("apellidos")},numero);
+            if(!existentes.isEmpty()) {
+                String[] anterior=existentes.get(0);
+                if(!anterior[0].equalsIgnoreCase(nombres)||!anterior[1].equalsIgnoreCase(apellidos))
+                    throw new IllegalArgumentException("Ese identificador ya está asociado a otro participante de prueba. Elige otro número.");
+            } else {
+                try {
+                    jdbc.update("INSERT INTO identidad_demo (numero_demo,nombres,apellidos,correo_ejemplo) VALUES (?,?,?,?)",
+                        numero,nombres,apellidos,correo.isBlank()?null:correo);
+                } catch (org.springframework.dao.DuplicateKeyException ex) {
+                    throw new IllegalArgumentException("Ese identificador acaba de ser registrado. Comprueba los datos o elige otro.");
+                }
+            }
             reto.perfil = new Perfil(numero,nombres+" "+apellidos,correo);
             return reto.perfil;
         }
