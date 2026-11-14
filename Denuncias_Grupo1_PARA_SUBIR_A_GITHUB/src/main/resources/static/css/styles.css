@@ -59,3 +59,24 @@ footer{background:#f2f5f8;border-top-color:#e1e8ef}
 /* Modo contraste mantiene prioridad de accesibilidad */
 .contrast{background:#000!important;color:#fff!important}.contrast .page,.contrast .hero,.contrast .info-card,.contrast .mode-options article,.contrast .kpi,.contrast .chart-card,.contrast .entry-card,.contrast .staff-login-box,.contrast .wizard-main,.contrast .wizard-aside{background:#000!important;color:#fff!important;border-color:#eee!important;box-shadow:none}
 .contrast h1,.contrast h2,.contrast h3,.contrast .kpi strong,.contrast .hero p{color:white!important}
+
+
+/* Accesibilidad 2026: contraste alto legible en todas las vistas, incluido el asistente. */
+body.contrast{color-scheme:dark;--ink:#fff;--muted:#f3f3f3;--line:#f5f5f5;background:#080808!important;color:#fff!important}
+body.contrast .brandbar,body.contrast nav,body.contrast footer,body.contrast .page,body.contrast .wizard-main,body.contrast .wizard-aside,body.contrast .mode-options article,body.contrast .access-launch,body.contrast .entry-header,body.contrast .entry-card,body.contrast .entry-main,body.contrast .staff-card{background:#080808!important;color:#fff!important;border-color:#e5e5e5!important}
+body.contrast h1,body.contrast h2,body.contrast h3,body.contrast p,body.contrast small,body.contrast .small,body.contrast label,body.contrast .field-label,body.contrast .academic,body.contrast .privacy-note,body.contrast .entry-note,body.contrast .entry-kicker,body.contrast .entry-disclaimer,body.contrast .entry-card>p,body.contrast .wizard-aside>p,body.contrast .wizard-main h2,body.contrast .kpi h2,body.contrast .kpi strong,body.contrast dt,body.contrast dd{color:#fff!important}
+body.contrast nav a,body.contrast a:not(.btn){color:#ffe66b!important;text-decoration:underline;text-underline-offset:3px}
+body.contrast nav a[aria-current],body.contrast .wizard-steps li.active,body.contrast .wizard-aside .active{color:#ffe66b!important;font-weight:800!important}
+body.contrast .wizard-steps li,body.contrast .wizard-steps li.completed,body.contrast .wizard-steps li:not(.active):not(.completed){color:#fff!important;border-left-color:#eee!important}
+body.contrast .wizard-steps li:before{background:#222!important;border-color:#fff!important;color:#fff!important}
+body.contrast .wizard-steps li.active:before,body.contrast .wizard-steps li.completed:before{background:#ffe66b!important;border-color:#ffe66b!important;color:#101010!important}
+body.contrast .form-control,body.contrast .form-select,body.contrast input,body.contrast select,body.contrast textarea{background:#171717!important;color:#fff!important;border:2px solid #fff!important;color-scheme:dark;opacity:1!important}
+body.contrast input::placeholder,body.contrast textarea::placeholder{color:#ddd!important;opacity:1}
+body.contrast .btn-primary,body.contrast button.btn-primary{background:#ffe66b!important;color:#101010!important;border:2px solid #ffe66b!important}
+body.contrast .btn-outline-secondary,body.contrast .access-row button,body.contrast .dialog-actions button{background:#171717!important;color:#fff!important;border:2px solid #fff!important}
+body.contrast .upload,body.contrast .staff-login-main,body.contrast .filters,body.contrast .beneficiarios,body.contrast #teclado,body.contrast dialog{background:#101010!important;color:#fff!important;border-color:#fff!important}
+body.contrast #mapa{background:#222!important;border:2px solid #ffe66b!important}
+body.contrast :focus-visible{outline:3px solid #ffe66b!important;outline-offset:3px!important}
+body.contrast .error{color:#ffaaaa!important}
+body.contrast .leaflet-control-attribution{color:#111!important;background:#fff!important}
+body.contrast .leaflet-control-attribution a{color:#183cb0!important}
