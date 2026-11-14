@@ -30,7 +30,137 @@ if($('denuncia-form')){
  $('archivos').onchange=e=>{agregarArchivos(e.target.files);e.target.value='';};$('limpiar-archivos').onclick=()=>{archivos=[];mostrarArchivos();};
  const drop=$('dropzone');drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag');};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');agregarArchivos(e.dataTransfer.files);};
  $('escuchar-formulario').onclick=()=>hablar('Selecciona la fecha y hora del incidente. A continuación elige una categoría y una subcategoría. Pulsa siguiente para indicar la ubicación, descripción y evidencias.');
- if(window.L){mapa=L.map('mapa').setView([-12.12,-77.03],12);const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19});tiles.addTo(mapa);tiles.on('tileerror',()=>{$('mapa-ayuda').textContent='El mapa no pudo cargar completamente. Puedes continuar escribiendo la dirección o referencia; la ubicación en el mapa es opcional.';});let punto;mapa.on('click',e=>{if(punto)mapa.removeLayer(punto);punto=L.circleMarker(e.latlng,{radius:8,color:'#b51d2a',fillOpacity:1}).addTo(mapa);$('latitud').value=e.latlng.lat.toFixed(6);$('longitud').value=e.latlng.lng.toFixed(6);$('mapa-ayuda').textContent='Punto seleccionado correctamente. La ubicación quedó guardada automáticamente.';});window.addEventListener('resize',()=>{if(paso===1)mapa.invalidateSize({pan:false});});}else{$('mapa').textContent='Mapa no disponible.';$('mapa-ayuda').textContent='Puedes continuar indicando la dirección o referencia del incidente.';}
+
+ // Ubicación de demostración: el distrito limita dónde se puede colocar el marcador.
+ // Nominatim se consulta solo al elegir un distrito o marcar un punto, nunca en autocompletado.
+ let limiteDistrito=null,contornoDistrito=null,marcador=null,secuenciaDistrito=0,secuenciaDireccion=0;
+ let colaGeocodificacion=Promise.resolve(),ultimaConsulta=0;
+ function geocodificar(ruta,parametros){
+   const tarea=async()=>{
+     const pausa=Math.max(0,1250-(Date.now()-ultimaConsulta));
+     if(pausa)await new Promise(res=>setTimeout(res,pausa));
+     ultimaConsulta=Date.now();
+     const url=new URL('https://nominatim.openstreetmap.org/'+ruta);
+     for(const [clave,valor] of Object.entries(parametros))url.searchParams.set(clave,String(valor));
+     const respuesta=await fetch(url.toString(),{headers:{'Accept':'application/json'}});
+     if(!respuesta.ok)throw Error('Servicio de ubicación no disponible');
+     return respuesta.json();
+   };
+   const resultado=colaGeocodificacion.then(tarea,tarea);
+   colaGeocodificacion=resultado.catch(()=>{});
+   return resultado;
+ }
+ function anilloContiene(punto,anillo){
+   const x=punto.lng,y=punto.lat;let dentro=false;
+   for(let i=0,j=anillo.length-1;i<anillo.length;j=i++){
+     const a=anillo[i],b=anillo[j];
+     // El borde cuenta como dentro; se evita rechazar puntos justo sobre el límite.
+     const dx=b[0]-a[0],dy=b[1]-a[1],t=(dx*(x-a[0])+dy*(y-a[1]))/(dx*dx+dy*dy||1);
+     if(t>=0&&t<=1){const px=a[0]+t*dx,py=a[1]+t*dy;if(Math.abs(px-x)<1e-8&&Math.abs(py-y)<1e-8)return true;}
+     if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])dentro=!dentro;
+   }
+   return dentro;
+ }
+ function poligonoContiene(punto,anillos){
+   return anillos.length>0&&anilloContiene(punto,anillos[0])&&!anillos.slice(1).some(anillo=>anilloContiene(punto,anillo));
+ }
+ function estaDentroDistrito(punto){
+   if(!limiteDistrito)return false;
+   const g=limiteDistrito;
+   if(g.type==='Polygon')return poligonoContiene(punto,g.coordinates);
+   if(g.type==='MultiPolygon')return g.coordinates.some(pol=>poligonoContiene(punto,pol));
+   return false;
+ }
+ function limpiarSeleccionMapa(){
+   secuenciaDireccion++;
+   if(marcador&&mapa){mapa.removeLayer(marcador);marcador=null;}
+   $('latitud').value='';$('longitud').value='';
+ }
+ function reiniciarDistrito(){
+   secuenciaDistrito++;limiteDistrito=null;limpiarSeleccionMapa();
+   if(contornoDistrito&&mapa){mapa.removeLayer(contornoDistrito);contornoDistrito=null;}
+   if(mapa){mapa.setMaxBounds(null);mapa.setMinZoom(1);mapa.setView([-12.12,-77.03],11);}
+   $('mapa-ayuda').textContent='Selecciona departamento, provincia y distrito para visualizar la zona permitida.';
+ }
+ async function buscarDistrito(){
+   const departamento=$('departamento').value,provincia=$('provincia').value,distrito=$('distrito').value;
+   const solicitud=++secuenciaDistrito;
+   limpiarSeleccionMapa();limiteDistrito=null;
+   if(contornoDistrito&&mapa){mapa.removeLayer(contornoDistrito);contornoDistrito=null;}
+   if(mapa)mapa.setMaxBounds(null);
+   if(!departamento||!provincia||!distrito){$('mapa-ayuda').textContent='Selecciona departamento, provincia y distrito para utilizar el mapa.';return;}
+   $('mapa-ayuda').textContent='Buscando los límites de '+distrito+'…';
+   if(!mapa){$('mapa-ayuda').textContent='El mapa no está disponible. Ingresa la dirección o referencia manualmente.';return;}
+   try{
+     const nombres=['Distrito de '+distrito+', '+provincia+', '+departamento+', Perú',distrito+', '+provincia+', '+departamento+', Perú'];
+     let poligono=null;
+     for(const consulta of nombres){
+       const resultados=await geocodificar('search',{q:consulta,format:'jsonv2',countrycodes:'pe',addressdetails:'1',polygon_geojson:'1',polygon_threshold:'0.0001',limit:'5','accept-language':'es'});
+       if(solicitud!==secuenciaDistrito)return;
+       const nombreNormalizado=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+       poligono=resultados.find(r=>{
+         const g=r.geojson,a=r.address||{};
+         const nombre=nombreNormalizado(r.name||r.display_name.split(',')[0]);
+         const objetivo=nombreNormalizado(distrito);
+         const coincideNombre=nombre===objetivo||nombre===nombreNormalizado('Distrito de '+distrito);
+         const contexto=nombreNormalizado(r.display_name);
+         return coincideNombre&&contexto.includes(nombreNormalizado(provincia))&&contexto.includes(nombreNormalizado(departamento))&&g&&['Polygon','MultiPolygon'].includes(g.type);
+       });
+       if(poligono)break;
+     }
+     if(solicitud!==secuenciaDistrito)return;
+     if(!poligono){$('mapa-ayuda').textContent='No se encontró un límite cartográfico fiable para '+distrito+'. Para evitar seleccionar otro distrito, el mapa no aceptará puntos. Escribe la dirección o referencia manualmente.';return;}
+     limiteDistrito=poligono.geojson;
+     contornoDistrito=L.geoJSON(limiteDistrito,{style:{color:'#be2434',weight:3,fillColor:'#dc3545',fillOpacity:0.10},interactive:false}).addTo(mapa);
+     const bounds=contornoDistrito.getBounds();
+     if(bounds.isValid()){
+       mapa.setMinZoom(1);
+       mapa.setMaxBounds(bounds.pad(.08));
+       mapa.fitBounds(bounds,{padding:[18,18],maxZoom:15,animate:false});
+       requestAnimationFrame(()=>setTimeout(()=>mapa.invalidateSize({pan:false}),100));
+     }
+     $('mapa-ayuda').textContent='Mapa centrado en '+distrito+'. Selecciona un punto dentro del área marcada para completar la dirección automáticamente.';
+   }catch(error){
+     if(solicitud!==secuenciaDistrito)return;
+     $('mapa-ayuda').textContent='No se pudieron consultar los límites de '+distrito+'. Ingresa la dirección o referencia manualmente.';
+   }
+ }
+ $('departamento').addEventListener('change',reiniciarDistrito);
+ $('provincia').addEventListener('change',reiniciarDistrito);
+ $('distrito').addEventListener('change',buscarDistrito);
+ if(window.L){
+   mapa=L.map('mapa').setView([-12.12,-77.03],11);
+   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(mapa);
+   tiles.on('tileerror',()=>{$('mapa-ayuda').textContent='El mapa no cargó completamente; puedes registrar la dirección de forma manual.';});
+   mapa.on('click',async e=>{
+     if(!limiteDistrito){$('mapa-ayuda').textContent='Primero selecciona un distrito cuyo límite pueda mostrarse en el mapa.';return;}
+     if(!estaDentroDistrito(e.latlng)){$('mapa-ayuda').textContent='El punto está fuera de '+$('distrito').value+'. Selecciona un lugar dentro del área delimitada.';return;}
+     limpiarSeleccionMapa();
+     marcador=L.circleMarker(e.latlng,{radius:8,color:'#b51d2a',fillOpacity:1}).addTo(mapa);
+     $('latitud').value=e.latlng.lat.toFixed(6);$('longitud').value=e.latlng.lng.toFixed(6);
+     const solicitudDireccion=++secuenciaDireccion,solicitudDistrito=secuenciaDistrito,previo=$('direccion').value;
+     $('mapa-ayuda').textContent='Ubicación seleccionada dentro de '+$('distrito').value+'. Buscando dirección…';
+     try{
+       const respuesta=await geocodificar('reverse',{lat:e.latlng.lat,lon:e.latlng.lng,format:'jsonv2',zoom:'18',addressdetails:'1',layer:'address','accept-language':'es'});
+       if(solicitudDireccion!==secuenciaDireccion||solicitudDistrito!==secuenciaDistrito)return;
+       const a=respuesta.address||{},calle=a.road||a.pedestrian||a.residential||a.path||a.footway||'';
+       const referencia=[calle,a.house_number].filter(Boolean).join(' ');
+       if(referencia&&$('direccion').value===previo){
+         $('direccion').value=referencia;
+         $('direccion').dispatchEvent(new Event('input',{bubbles:true}));
+         $('mapa-ayuda').textContent='Dirección completada: '+referencia+'. Puedes editarla o añadir una referencia más precisa.';
+       }else if(referencia){
+         $('mapa-ayuda').textContent='Punto guardado dentro de '+$('distrito').value+'. Conservamos la dirección que estabas escribiendo.';
+       }else{
+         $('mapa-ayuda').textContent='Punto guardado en '+$('distrito').value+'. No se encontró una calle exacta; escribe una referencia cercana.';
+       }
+     }catch(error){
+       if(solicitudDireccion!==secuenciaDireccion)return;
+       $('mapa-ayuda').textContent='Punto guardado en '+$('distrito').value+'. No fue posible obtener la calle; escribe una dirección o referencia.';
+     }
+   });
+   window.addEventListener('resize',()=>{if(paso===1)mapa.invalidateSize({pan:false});});
+ }else{$('mapa').textContent='Mapa no disponible.';$('mapa-ayuda').textContent='Puedes continuar indicando la dirección o referencia del incidente.';}
  $('denuncia-form').onsubmit=e=>{e.preventDefault();$('form-error').textContent='';if(!validarPaso(3))return;const f=Object.fromEntries(new FormData(e.target));const t=ahora();if(f.fecha+'T'+f.hora>t.fecha+'T'+t.hora){$('form-error').textContent='La fecha y hora del hecho no pueden ser futuras.';$('form-error').focus();return;}if(Boolean(f.latitud)!==Boolean(f.longitud)){$('form-error').textContent='Ingrese ambas coordenadas o deje ambas vacías.';return;}datos={...f,correo:modalidad==='ANONIMA'?'':f.correo,victima:modalidad==='ANONIMA'?'':f.victima,denunciado:modalidad==='ANONIMA'?'':f.denunciado,modalidad,solicitud,fechaHecho:f.fecha+'T'+f.hora+':00',latitud:f.latitud===''?null:Number(f.latitud),longitud:f.longitud===''?null:Number(f.longitud),confirmado:true};const resumen=$('resumen');resumen.replaceChildren();const campos={'Modalidad':modalidad==='ANONIMA'?'Sin identificarme':'Identificada (simulada)','Categoría':$('categoria').value,'Subcategoría':f.tipo,'Fecha y hora del hecho':f.fecha+' '+f.hora,'Departamento':f.departamento,'Provincia':f.provincia,'Distrito':f.distrito,'Dirección':f.direccion,'Coordenadas':f.latitud?f.latitud+', '+f.longitud:'No indicadas','Descripción':f.descripcion,'Vehículo involucrado':f.conVehiculo==='SI'?[f.placaVehiculo,f.colorVehiculo,f.marcaModeloVehiculo,f.descripcionVehiculo].filter(Boolean).join(' · ')||'Sí, sin detalles':'No',...(modalidad==='IDENTIFICADA'?{'Víctima':f.victima||'No indicada','Denunciado':f.denunciado||'No indicado'}:{}),'Correo':modalidad==='ANONIMA'?'No solicitado':f.correo||'No indicado','Evidencias':archivos.map(a=>a.name).join('\n')||'Sin archivos'};for(const [k,v]of Object.entries(campos)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;resumen.append(dt,dd);}$('confirmar-datos').checked=false;$('submit-error').textContent='';$('revision').showModal();};
  $('enviar').onclick=async()=>{if(enviando)return;if(!$('confirmar-datos').checked){$('submit-error').textContent='Marque la casilla para confirmar que revisó la información.';return;}const form=new FormData();form.append('datos',new Blob([JSON.stringify(datos)],{type:'application/json'}));archivos.forEach(f=>form.append('archivos',f));enviando=true;$('enviar').disabled=true;$('enviar').textContent='Guardando…';$('submit-error').textContent='';try{const r=await api('/api/denuncias',{method:'POST',body:form});location.href='/confirmacion';}catch(e){$('submit-error').textContent=e.message;enviando=false;$('enviar').disabled=false;$('enviar').textContent='Confirmar denuncia';}};
 }
