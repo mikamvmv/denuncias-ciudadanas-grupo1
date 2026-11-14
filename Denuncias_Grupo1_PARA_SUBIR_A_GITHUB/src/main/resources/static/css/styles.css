@@ -80,3 +80,13 @@ body.contrast :focus-visible{outline:3px solid #ffe66b!important;outline-offset:
 body.contrast .error{color:#ffaaaa!important}
 body.contrast .leaflet-control-attribution{color:#111!important;background:#fff!important}
 body.contrast .leaflet-control-attribution a{color:#183cb0!important}
+
+/* Preguntas adaptativas según el tipo de denuncia, accesibles y opcionales. */
+.contextual-section{margin:28px 0 18px;padding:20px 22px;background:#f6f8fa;border:1px solid #dce3eb;border-radius:12px}
+.contextual-section h3{font-size:1.15rem;margin:0 0 6px;color:#172331}
+.contextual-section .contextual-field label{font-weight:600;margin:9px 0 6px}
+.contextual-section .contextual-field .form-select,.contextual-section .contextual-field .form-control{width:100%}
+.contextual-section .contextual-field .small{margin:5px 0 0}
+body.contrast .contextual-section{background:#101010!important;border:2px solid #fff!important;color:#fff!important}
+body.contrast .contextual-section h3,body.contrast .contextual-section .small{color:#fff!important}
+@media(max-width:480px){.contextual-section{padding:15px 12px}}
