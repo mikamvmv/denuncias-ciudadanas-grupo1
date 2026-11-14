@@ -48,7 +48,8 @@ if(document.getElementById('confirmar-identidad-demo')){
    try{
      await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim()})});
      form.hidden=true;
-     resultado.textContent='Datos ficticios guardados correctamente. Vuelve a la computadora: el formulario de denuncia identificada se abrirá automáticamente.';
+     resultado.textContent='Datos ficticios guardados. Abriendo el formulario de denuncia identificada…';
+     location.assign('/formulario?modalidad=IDENTIFICADA');
    }catch(error){resultado.textContent=error.message;boton.disabled=false;}
  });
 }
