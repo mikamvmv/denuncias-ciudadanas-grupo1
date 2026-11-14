@@ -75,8 +75,23 @@ public class AdministracionService {
             fila.put("departamento",d.departamento); fila.put("distrito",d.distrito);
             return fila;
         }).toList();
+        // Estadísticas sobre todos los resultados filtrados, no solamente la página actual.
+        var filtradas=denuncias.findAll(spec);
+        Map<String,Long> porEstado=new LinkedHashMap<>();
+        Map<String,Long> porModalidad=new LinkedHashMap<>();
+        Map<String,Long> conteoDistritos=new HashMap<>();
+        for(var d:filtradas){
+            porEstado.merge(d.estado,1L,Long::sum);
+            porModalidad.merge(d.modalidad,1L,Long::sum);
+            conteoDistritos.merge(d.distrito==null?"Sin distrito":d.distrito,1L,Long::sum);
+        }
+        Map<String,Long> porDistritos=new LinkedHashMap<>();
+        conteoDistritos.entrySet().stream()
+          .sorted((a,b)->Long.compare(b.getValue(),a.getValue())).limit(8)
+          .forEach(e->porDistritos.put(e.getKey(),e.getValue()));
+        Map<String,Object> estadisticas=Map.of("porEstado",porEstado,"porModalidad",porModalidad,"porDistritos",porDistritos);
         return Map.of("filas",filas,"total",page.getTotalElements(),
-            "pagina",pagina,"paginas",page.getTotalPages());
+            "pagina",pagina,"paginas",page.getTotalPages(),"estadisticas",estadisticas);
     }
 
     /** Vista detallada sin datos de identidad para modalidades anónimas. */
