@@ -85,7 +85,8 @@ public class IdentidadDemoController {
         String correo=java.util.Objects.toString(datos.get("correo"),"").trim().toLowerCase(java.util.Locale.ROOT);
         if (correo.length()>150 || (!correo.isBlank() && !correo.matches("[a-z0-9._%+\\-]+@example\\.invalid")))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Usa un correo de ejemplo terminado en @example.invalid o deja el campo vacío.");
-        var perfil=retos.confirmar(datos.get("token"),nombre,apellido,correo);
+        String numero=java.util.Objects.toString(datos.get("identificador"),"").trim();
+        var perfil=retos.confirmar(datos.get("token"),nombre,apellido,correo,numero);
         session.setAttribute("identidad",new String[]{perfil.numero(),perfil.nombre(),perfil.correo()});
         return Map.of("estado","CONFIRMADO","nombre",perfil.nombre(),"identificador",perfil.numero());
     }
