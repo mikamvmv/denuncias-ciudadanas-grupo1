@@ -47,9 +47,18 @@ if(document.getElementById('confirmar-identidad-demo')){
    const boton=form.querySelector('button');boton.disabled=true;
    try{
      const respuesta=await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim(),identificador:document.getElementById('dni-demo').value.trim(),correo:document.getElementById('correo-demo').value.trim()})});
+     // El teléfono solo confirma: los pasos de denuncia se abren en la PC que generó el QR.
      form.hidden=true;
-     resultado.textContent='Datos guardados. Identificador registrado: '+(respuesta.identificador||'—')+'. Abriendo tu formulario…';
-     location.assign('/formulario?modalidad=IDENTIFICADA');
+     const aviso=document.getElementById('verificacion-demo-intro');
+     if(aviso)aviso.hidden=true;
+     const titulo=document.getElementById('titulo-verificacion-demo');
+     if(titulo)titulo.textContent='REGISTRO REALIZADO CORRECTAMENTE';
+     const tarjeta=document.getElementById('verificacion-demo-explicacion');
+     if(tarjeta)tarjeta.hidden=true;
+     resultado.textContent='Tus datos de prueba se registraron correctamente. DNI utilizado: '+(respuesta.identificador||'—')+'. Ya puedes volver a la computadora: allí se abrirá automáticamente el formulario para registrar la denuncia.';
+     resultado.classList.add('alert','alert-success','mt-4');
+     resultado.setAttribute('tabindex','-1');
+     resultado.focus();
    }catch(error){resultado.textContent=error.message;boton.disabled=false;}
  });
 }
