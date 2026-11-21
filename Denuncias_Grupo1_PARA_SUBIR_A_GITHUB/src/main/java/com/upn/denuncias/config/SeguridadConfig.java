@@ -32,7 +32,7 @@ public class SeguridadConfig {
     SecurityFilterChain seguridad(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
             .requestMatchers("/", "/inicio", "/modalidad", "/identificacion", "/verificacion-demo", "/formulario", "/confirmacion", "/personal/login",
-                "/error", "/css/**", "/js/**", "/img/**", "/vendor/**",
+                "/error", "/css/**", "/js/**", "/img/**", "/vendor/**", "/data/**",
                 "/api/tipos", "/api/identidad-demo/**", "/api/denuncias", "/api/registro-confirmado").permitAll()
             .requestMatchers("/personal/gestion", "/api/admin/**").hasRole("ADMIN")
             .requestMatchers("/personal/dashboard", "/api/dashboard").hasAnyRole("ADMIN","ASISTENTE")
