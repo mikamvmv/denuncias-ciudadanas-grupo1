@@ -32,7 +32,7 @@ public class ApiController {
   if(comprobante==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"No hay un registro confirmado en esta sesión.");
   return comprobante;
  }
- @GetMapping("/dashboard") public Map<String,Object> dashboard(@RequestParam LocalDate desde,@RequestParam LocalDate hasta,@RequestParam(defaultValue="")String tipo){return dashboard.resumen(desde,hasta,tipo);}
+ @GetMapping("/dashboard") public Map<String,Object> dashboard(@RequestParam LocalDate desde,@RequestParam LocalDate hasta,@RequestParam(defaultValue="")String tipo,@RequestParam(defaultValue="")String departamento,@RequestParam(defaultValue="")String provincia,@RequestParam(defaultValue="")String distrito){return dashboard.resumen(desde,hasta,tipo,departamento,provincia,distrito);}
  @GetMapping("/admin/denuncias") public List<Map<String,Object>> ultimas(){return admin.ultimas();}
  @GetMapping("/admin/buscar")
  public Map<String,Object> buscar(@RequestParam(defaultValue="") String codigo,
