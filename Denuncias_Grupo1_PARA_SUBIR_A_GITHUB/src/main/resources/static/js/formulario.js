@@ -13,7 +13,7 @@ if($('denuncia-form')){
      location.replace('/identificacion');
    });
  }
- const solicitud=crypto.randomUUID();let archivos=[],datos=null,enviando=false;
+ const solicitud=crypto.randomUUID(),claveBorradorFechaHora='denuncia-fecha-hora:v1:'+modalidad;let archivos=[],datos=null,enviando=false;
  let tiposPermitidos=[];const grupos={"Patrimonio": ["Robo", "Hurto", "Estafa", "Daños materiales", "Apropiación ilícita", "Receptación"], "Seguridad personal": ["Extorsión", "Amenazas", "Agresiones", "Lesiones", "Violencia", "Acoso"], "Violencia familiar": ["Violencia física", "Violencia psicológica", "Violencia económica", "Violencia familiar"], "Delitos informáticos": ["Fraude informático", "Suplantación de identidad", "Acceso ilícito", "Estafa por internet"], "Seguridad vial": ["Accidente de tránsito", "Conducción temeraria", "Fuga tras accidente"], "Privación de la libertad": ["Secuestro", "Coacción", "Trata de personas"], "Otros": ["Daño al ambiente", "Perturbación de tranquilidad", "Otros"]};
  api('/api/tipos').then(tipos=>{tiposPermitidos=tipos;}).catch(e=>$('form-error').textContent=e.message);
  // Provincia y distrito dependen de la selección anterior; no permiten texto libre.
@@ -113,8 +113,47 @@ if($('denuncia-form')){
  function validarPaso(n){for(const elem of paginas[n].querySelectorAll('input,select,textarea')){if(elem.disabled||elem.hidden||elem.closest('[hidden]'))continue;if(!elem.checkValidity()){elem.reportValidity();elem.focus();return false;}}if(n===0){const t=ahora();if($('fecha').value+'T'+$('hora').value>t.fecha+'T'+t.hora){$('form-error').textContent='La fecha y hora del hecho no pueden ser futuras.';return false;}}if(n===1&&Boolean($('latitud').value)!==Boolean($('longitud').value)){$('form-error').textContent='Completa ambas coordenadas o deja ambas vacías.';return false;}return true;}
  $('paso-anterior').onclick=()=>verPaso(Math.max(0,paso-1));$('paso-siguiente').onclick=()=>{if(validarPaso(paso))verPaso(Math.min(3,paso+1));};verPaso(0);
  
- function ahora(){const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(' ');return {fecha:parts[0],hora:parts[1]};}
- $('fecha').max=ahora().fecha;for(const id of ['fecha','hora']){const campo=$(id);campo.addEventListener('click',()=>{if(typeof campo.showPicker==='function'){try{campo.showPicker();}catch(_){/* El selector nativo sigue disponible. */}}});}$('ahora').onclick=()=>{const t=ahora();$('fecha').value=t.fecha;$('hora').value=t.hora;};
+ function ahora(){const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(' ');return {fecha:parts[0],hora:parts[1]};}
+ // La interfaz usa 12 horas (AM/PM); el campo oculto conserva HH:mm para la API.
+ for(let h=1;h<=12;h++)$('hora-hora').add(new Option(String(h).padStart(2,'0'),String(h).padStart(2,'0')));
+ for(let m=0;m<60;m++)$('hora-minuto').add(new Option(String(m).padStart(2,'0'),String(m).padStart(2,'0')));
+ function guardarBorradorFechaHora(){
+   try{sessionStorage.setItem(claveBorradorFechaHora,JSON.stringify({
+     fecha:$('fecha').value,hora:$('hora-hora').value,
+     minuto:$('hora-minuto').value,periodo:$('hora-periodo').value
+   }));}catch(_){/* El formulario sigue funcionando si el navegador bloquea el almacenamiento. */}
+ }
+ function sincronizarHora(guardar=true){
+   const h=Number($('hora-hora').value),m=$('hora-minuto').value,periodo=$('hora-periodo').value;
+   if(!h||m===''||!periodo){$('hora').value='';}
+   else{let h24=h%12;if(periodo==='PM')h24+=12;$('hora').value=String(h24).padStart(2,'0')+':'+m;}
+   if(guardar)guardarBorradorFechaHora();
+ }
+ function establecerHora24(hora24){
+   const partes=/^(\d{2}):(\d{2})$/.exec(hora24||'');
+   if(!partes)return;
+   const h24=Number(partes[1]),m=partes[2];
+   if(h24<0||h24>23||Number(m)>59)return;
+   $('hora-hora').value=String((h24%12)||12).padStart(2,'0');
+   $('hora-minuto').value=m;
+   $('hora-periodo').value=h24<12?'AM':'PM';
+   sincronizarHora();
+ }
+ function restaurarBorradorFechaHora(){
+   const limite=ahora().fecha;$('fecha').max=limite;
+   try{
+     const guardado=JSON.parse(sessionStorage.getItem(claveBorradorFechaHora)||'null');
+     if(guardado&&/^\d{4}-\d{2}-\d{2}$/.test(guardado.fecha||'')&&guardado.fecha<=limite)$('fecha').value=guardado.fecha;
+     if(guardado&&/^\d{1,2}$/.test(guardado.hora||'')&&Number(guardado.hora)>=1&&Number(guardado.hora)<=12)$('hora-hora').value=String(Number(guardado.hora)).padStart(2,'0');
+     if(guardado&&/^\d{2}$/.test(guardado.minuto||'')&&Number(guardado.minuto)<=59)$('hora-minuto').value=guardado.minuto;
+     if(guardado&&['AM','PM'].includes(guardado.periodo))$('hora-periodo').value=guardado.periodo;
+   }catch(_){}
+   sincronizarHora(false);
+ }
+ restaurarBorradorFechaHora();
+ $('fecha').addEventListener('change',guardarBorradorFechaHora);
+ ['hora-hora','hora-minuto','hora-periodo'].forEach(id=>$(id).addEventListener('change',()=>sincronizarHora()));
+ $('ahora').onclick=()=>{const t=ahora();$('fecha').value=t.fecha;establecerHora24(t.hora);guardarBorradorFechaHora();};
  function mostrarArchivos(){const ul=$('lista-archivos');ul.replaceChildren();archivos.forEach((f,i)=>{const li=document.createElement('li');li.append(document.createTextNode(f.name+' ('+(f.size/1024/1024).toFixed(2)+' MB) '));const b=document.createElement('button');b.type='button';b.textContent='Quitar';b.setAttribute('aria-label','Quitar '+f.name);b.onclick=()=>{archivos.splice(i,1);mostrarArchivos();};li.append(b);ul.append(li);});}
  function agregarArchivos(nuevos){$('form-error').textContent='';const candidatos=[...archivos,...nuevos];if(candidatos.length>8){$('form-error').textContent='Puede adjuntar como máximo 8 archivos.';return;}if(candidatos.some(f=>f.size>25*1024*1024)){$('form-error').textContent='Cada archivo debe pesar como máximo 25 MB.';return;}if(candidatos.some(f=>!f.size||!/\.(jpe?g|png|pdf|mp3|wav|mp4)$/i.test(f.name))){$('form-error').textContent='Seleccione archivos JPG, PNG, PDF, MP3, WAV o MP4 que no estén vacíos.';return;}archivos=candidatos;mostrarArchivos();}
  $('archivos').onchange=e=>{agregarArchivos(e.target.files);e.target.value='';};
@@ -344,6 +383,6 @@ if($('denuncia-form')){
    });
    window.addEventListener('resize',()=>{if(paso===1)mapa.invalidateSize({pan:false});});
  }else{$('mapa').textContent='Mapa no disponible.';$('mapa-ayuda').textContent='Puedes continuar indicando la dirección o referencia del incidente.';}
- $('denuncia-form').onsubmit=e=>{e.preventDefault();$('form-error').textContent='';if(!validarPaso(3))return;const f=Object.fromEntries(new FormData(e.target));const t=ahora();if(f.fecha+'T'+f.hora>t.fecha+'T'+t.hora){$('form-error').textContent='La fecha y hora del hecho no pueden ser futuras.';$('form-error').focus();return;}if(Boolean(f.latitud)!==Boolean(f.longitud)){$('form-error').textContent='Ingrese ambas coordenadas o deje ambas vacías.';return;}const detallesExtra=recogerDetallesContextuales();const complemento=detallesExtra.length?'\n\nDetalles complementarios:\n'+detallesExtra.map(([etiqueta,valor])=>etiqueta+': '+valor).join('\n'):'';if((f.descripcion+complemento).length>4000){$('form-error').textContent='El relato y los detalles complementarios no deben superar 4000 caracteres. Resume el texto o deja algunas respuestas opcionales en blanco.';$('form-error').focus();return;}f.descripcion+=complemento;datos={...f,correo:modalidad==='ANONIMA'?'':f.correo,victima:modalidad==='ANONIMA'?'':f.victima,denunciado:modalidad==='ANONIMA'?'':f.denunciado,modalidad,solicitud,fechaHecho:f.fecha+'T'+f.hora+':00',latitud:f.latitud===''?null:Number(f.latitud),longitud:f.longitud===''?null:Number(f.longitud),confirmado:true};const resumen=$('resumen');resumen.replaceChildren();const campos={'Modalidad':modalidad==='ANONIMA'?'Sin identificarme':'Identificada (simulada)','Categoría':$('categoria').value,'Subcategoría':f.tipo,'Fecha y hora del hecho':f.fecha+' '+f.hora,'Departamento':f.departamento,'Provincia':f.provincia,'Distrito':f.distrito,'Dirección':f.direccion,'Coordenadas':f.latitud?f.latitud+', '+f.longitud:'No indicadas','Descripción':f.descripcion,'Vehículo involucrado':f.conVehiculo==='SI'?[f.placaVehiculo,f.colorVehiculo,f.marcaModeloVehiculo,f.descripcionVehiculo].filter(Boolean).join(' · ')||'Sí, sin detalles':'No',...(modalidad==='IDENTIFICADA'?{'Víctima':f.victima||'No indicada','Denunciado':f.denunciado||'No indicado'}:{}),'Correo':modalidad==='ANONIMA'?'No solicitado':f.correo||'No indicado','Evidencias':archivos.map(a=>a.name).join('\n')||'Sin archivos'};for(const [k,v]of Object.entries(campos)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;resumen.append(dt,dd);}$('confirmar-datos').checked=false;$('submit-error').textContent='';$('revision').showModal();};
- $('enviar').onclick=async()=>{if(enviando)return;if(!$('confirmar-datos').checked){$('submit-error').textContent='Marque la casilla para confirmar que revisó la información.';return;}const form=new FormData();form.append('datos',new Blob([JSON.stringify(datos)],{type:'application/json'}));archivos.forEach(f=>form.append('archivos',f));enviando=true;$('enviar').disabled=true;$('enviar').textContent='Guardando…';$('submit-error').textContent='';try{const r=await api('/api/denuncias',{method:'POST',body:form});location.href='/confirmacion';}catch(e){$('submit-error').textContent=e.message;enviando=false;$('enviar').disabled=false;$('enviar').textContent='Confirmar denuncia';}};
+ $('denuncia-form').onsubmit=e=>{e.preventDefault();$('form-error').textContent='';if(!validarPaso(3))return;const f=Object.fromEntries(new FormData(e.target));const t=ahora();if(f.fecha+'T'+f.hora>t.fecha+'T'+t.hora){$('form-error').textContent='La fecha y hora del hecho no pueden ser futuras.';$('form-error').focus();return;}if(Boolean(f.latitud)!==Boolean(f.longitud)){$('form-error').textContent='Ingrese ambas coordenadas o deje ambas vacías.';return;}const detallesExtra=recogerDetallesContextuales();const complemento=detallesExtra.length?'\n\nDetalles complementarios:\n'+detallesExtra.map(([etiqueta,valor])=>etiqueta+': '+valor).join('\n'):'';if((f.descripcion+complemento).length>4000){$('form-error').textContent='El relato y los detalles complementarios no deben superar 4000 caracteres. Resume el texto o deja algunas respuestas opcionales en blanco.';$('form-error').focus();return;}f.descripcion+=complemento;datos={...f,correo:modalidad==='ANONIMA'?'':f.correo,victima:modalidad==='ANONIMA'?'':f.victima,denunciado:modalidad==='ANONIMA'?'':f.denunciado,modalidad,solicitud,fechaHecho:f.fecha+'T'+f.hora+':00',latitud:f.latitud===''?null:Number(f.latitud),longitud:f.longitud===''?null:Number(f.longitud),confirmado:true};const resumen=$('resumen');resumen.replaceChildren();const campos={'Modalidad':modalidad==='ANONIMA'?'Sin identificarme':'Identificada (simulada)','Categoría':$('categoria').value,'Subcategoría':f.tipo,'Fecha y hora del hecho':f.fecha+' '+$('hora-hora').value+':'+$('hora-minuto').value+' '+$('hora-periodo').value,'Departamento':f.departamento,'Provincia':f.provincia,'Distrito':f.distrito,'Dirección':f.direccion,'Coordenadas':f.latitud?f.latitud+', '+f.longitud:'No indicadas','Descripción':f.descripcion,'Vehículo involucrado':f.conVehiculo==='SI'?[f.placaVehiculo,f.colorVehiculo,f.marcaModeloVehiculo,f.descripcionVehiculo].filter(Boolean).join(' · ')||'Sí, sin detalles':'No',...(modalidad==='IDENTIFICADA'?{'Víctima':f.victima||'No indicada','Denunciado':f.denunciado||'No indicado'}:{}),'Correo':modalidad==='ANONIMA'?'No solicitado':f.correo||'No indicado','Evidencias':archivos.map(a=>a.name).join('\n')||'Sin archivos'};for(const [k,v]of Object.entries(campos)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;resumen.append(dt,dd);}$('confirmar-datos').checked=false;$('submit-error').textContent='';$('revision').showModal();};
+ $('enviar').onclick=async()=>{if(enviando)return;if(!$('confirmar-datos').checked){$('submit-error').textContent='Marque la casilla para confirmar que revisó la información.';return;}const form=new FormData();form.append('datos',new Blob([JSON.stringify(datos)],{type:'application/json'}));archivos.forEach(f=>form.append('archivos',f));enviando=true;$('enviar').disabled=true;$('enviar').textContent='Guardando…';$('submit-error').textContent='';try{const r=await api('/api/denuncias',{method:'POST',body:form});sessionStorage.removeItem(claveBorradorFechaHora);location.href='/confirmacion';}catch(e){$('submit-error').textContent=e.message;enviando=false;$('enviar').disabled=false;$('enviar').textContent='Confirmar denuncia';}};
 }
