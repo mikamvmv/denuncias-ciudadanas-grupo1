@@ -1,5 +1,6 @@
 'use strict';
-const $=id=>document.getElementById(id);\nif($('cerrar-aviso-accesibilidad'))$('cerrar-aviso-accesibilidad').addEventListener('click',()=>{$('cerrar-aviso-accesibilidad').closest('.access-hint').hidden=true;});
+const $=id=>document.getElementById(id);
+if($('cerrar-aviso-accesibilidad'))$('cerrar-aviso-accesibilidad').addEventListener('click',()=>{$('cerrar-aviso-accesibilidad').closest('.access-hint').hidden=true;});
 async function api(url,options={}){
  const headers=new Headers(options.headers||{});const method=(options.method||'GET').toUpperCase();
  if(!['GET','HEAD'].includes(method))headers.set(document.querySelector('meta[name="_csrf_header"]').content,document.querySelector('meta[name="_csrf"]').content);
