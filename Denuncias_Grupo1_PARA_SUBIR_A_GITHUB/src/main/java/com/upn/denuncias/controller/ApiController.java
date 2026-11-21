@@ -60,7 +60,8 @@ public class ApiController {
   if(tipo.equalsIgnoreCase("application/pdf"))media=MediaType.APPLICATION_PDF;
   else if(tipo.equalsIgnoreCase("image/jpeg")||tipo.equalsIgnoreCase("image/png")||tipo.equalsIgnoreCase("image/webp"))media=MediaType.parseMediaType(tipo);
   boolean vista=media.equals(MediaType.APPLICATION_PDF)||media.getType().equals("image");
-  String seguro=nombre.replaceAll("[\\r\\n\"\\\\]","_");
+  String seguro=nombre.replaceAll("[\\r\
+\"\\\\]","_");
   return ResponseEntity.ok().contentType(media).header(HttpHeaders.CONTENT_DISPOSITION,(vista?"inline":"attachment")+"; filename=\""+seguro+"\"").body(bytes);
  }
  @GetMapping("/admin/historial/{numero}") public List<Map<String,Object>> historialCiudadano(@PathVariable String numero){return admin.historialCiudadano(numero);}
