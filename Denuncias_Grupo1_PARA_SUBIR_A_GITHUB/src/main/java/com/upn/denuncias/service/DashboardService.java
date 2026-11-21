@@ -7,11 +7,11 @@ import java.time.*;import java.util.*;import java.util.function.Function;
 public class DashboardService {
  private final DenunciaRepository repo;
  public DashboardService(DenunciaRepository r){repo=r;}
- public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo){
+ public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo,String departamento,String provincia,String distrito){
   if(hasta.isBefore(desde))throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
   if(desde.plusYears(5).isBefore(hasta))throw new IllegalArgumentException("Seleccione un periodo de hasta 5 años.");
   if(!tipo.isBlank()&&!DenunciaService.TIPOS.contains(tipo))throw new IllegalArgumentException("Tipo no válido.");
-  var datos=repo.findAll().stream().filter(d->!d.fechaRegistro.toLocalDate().isBefore(desde)&&!d.fechaRegistro.toLocalDate().isAfter(hasta)).filter(d->tipo.isBlank()||tipo.equals(d.tipo)).toList();
+  var datos=repo.findAll().stream().filter(d->!d.fechaRegistro.toLocalDate().isBefore(desde)&&!d.fechaRegistro.toLocalDate().isAfter(hasta)).filter(d->tipo.isBlank()||tipo.equals(d.tipo)).filter(d->departamento.isBlank()||departamento.equalsIgnoreCase(d.departamento)).filter(d->provincia.isBlank()||provincia.equalsIgnoreCase(d.provincia)).filter(d->distrito.isBlank()||distrito.equalsIgnoreCase(d.distrito)).toList();
   var atendidas=datos.stream().filter(d->"Atendida".equals(d.estado)).toList();
   var tiempos=atendidas.stream().filter(d->d.fechaAtencion!=null).mapToLong(d->Duration.between(d.fechaRegistro,d.fechaAtencion).toMinutes()).average();
   Map<String,Long> meses=new LinkedHashMap<>();for(YearMonth m=YearMonth.from(desde);!m.isAfter(YearMonth.from(hasta));m=m.plusMonths(1))meses.put(m.toString(),0L);
@@ -25,7 +25,7 @@ public class DashboardService {
   porDistrito.entrySet().stream().sorted((a,b)->Long.compare(b.getValue(),a.getValue())).limit(8)
     .forEach(e->distritos.put(e.getKey(),e.getValue()));
   r.put("porDistritos",distritos);
-  r.put("porMes",meses);r.put("desde",desde);r.put("hasta",hasta);return r;
+  r.put("porMes",meses);r.put("desde",desde);r.put("hasta",hasta);\n  var todos=repo.findAll();r.put("opcionesDepartamento",todos.stream().map(d->d.departamento).filter(Objects::nonNull).distinct().sorted().toList());r.put("opcionesProvincia",todos.stream().map(d->d.provincia).filter(Objects::nonNull).distinct().sorted().toList());r.put("opcionesDistrito",todos.stream().map(d->d.distrito).filter(Objects::nonNull).distinct().sorted().toList());return r;
  }
  private Map<String,Long> contar(List<Denuncia> datos,List<String> claves,Function<Denuncia,String> campo){Map<String,Long> m=new LinkedHashMap<>();claves.forEach(k->m.put(k,0L));datos.forEach(d->m.merge(campo.apply(d),1L,Long::sum));return m;}
 }
