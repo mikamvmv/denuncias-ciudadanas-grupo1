@@ -4,6 +4,10 @@ import com.upn.denuncias.service.*;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,7 +20,8 @@ public class ApiController {
  private final DenunciaService service;
  private final DashboardService dashboard;
  private final AdministracionService admin;
- public ApiController(DenunciaService s,DashboardService d,AdministracionService a){service=s;dashboard=d;admin=a;}
+ private final JdbcTemplate jdbc;
+ public ApiController(DenunciaService s,DashboardService d,AdministracionService a,JdbcTemplate jdbc){service=s;dashboard=d;admin=a;this.jdbc=jdbc;}
 
  @GetMapping("/tipos") public List<String> tipos(){return DenunciaService.TIPOS;}
  @PostMapping(value="/denuncias",consumes="multipart/form-data") @ResponseStatus(HttpStatus.CREATED)
@@ -45,6 +50,19 @@ public class ApiController {
  }
  @GetMapping("/admin/denuncias/{id}/detalle")
  public Map<String,Object> detalle(@PathVariable Long id){return admin.detalle(id);}
+
+ @GetMapping("/admin/evidencias/{id}")
+ public ResponseEntity<byte[]> verEvidencia(@PathVariable Long id){
+  var archivos=jdbc.query("SELECT nombre_archivo,tipo_archivo,contenido FROM evidencia WHERE id_evidencia=?", (rs,i)->new Object[]{rs.getString("nombre_archivo"),rs.getString("tipo_archivo"),rs.getBytes("contenido")},id);
+  if(archivos.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"No encontramos el archivo adjunto.");
+  Object[] archivo=archivos.get(0);String nombre=String.valueOf(archivo[0]);String tipo=String.valueOf(archivo[1]);byte[] bytes=(byte[])archivo[2];
+  MediaType media=MediaType.APPLICATION_OCTET_STREAM;
+  if(tipo.equalsIgnoreCase("application/pdf"))media=MediaType.APPLICATION_PDF;
+  else if(tipo.equalsIgnoreCase("image/jpeg")||tipo.equalsIgnoreCase("image/png")||tipo.equalsIgnoreCase("image/webp"))media=MediaType.parseMediaType(tipo);
+  boolean vista=media.equals(MediaType.APPLICATION_PDF)||media.getType().equals("image");
+  String seguro=nombre.replaceAll("[\\r\\n\"\\\\]","_");
+  return ResponseEntity.ok().contentType(media).header(HttpHeaders.CONTENT_DISPOSITION,(vista?"inline":"attachment")+"; filename=\""+seguro+"\"").body(bytes);
+ }
  @GetMapping("/admin/historial/{numero}") public List<Map<String,Object>> historialCiudadano(@PathVariable String numero){return admin.historialCiudadano(numero);}
  @PostMapping("/admin/denuncias/{id}/estado") public Map<String,Object> cambiar(@PathVariable Long id,@Valid @RequestBody EstadoDTO cambio){return admin.cambiarEstado(id,cambio);}
 }
