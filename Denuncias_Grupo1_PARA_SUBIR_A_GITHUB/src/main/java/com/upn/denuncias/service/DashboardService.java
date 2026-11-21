@@ -7,7 +7,8 @@ import java.time.*;import java.util.*;import java.util.function.Function;
 public class DashboardService {
  private final DenunciaRepository repo;
  public DashboardService(DenunciaRepository r){repo=r;}
- public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo){return resumen(desde,hasta,tipo,"","","");}\n public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo,String departamento,String provincia,String distrito){
+ public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo){return resumen(desde,hasta,tipo,"","","");}
+ public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo,String departamento,String provincia,String distrito){
   if(hasta.isBefore(desde))throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
   if(desde.plusYears(5).isBefore(hasta))throw new IllegalArgumentException("Seleccione un periodo de hasta 5 años.");
   if(!tipo.isBlank()&&!DenunciaService.TIPOS.contains(tipo))throw new IllegalArgumentException("Tipo no válido.");
