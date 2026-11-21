@@ -31,4 +31,15 @@ class FlujoTest {
   assertNotNull(repo.findById(d.id).orElseThrow().fechaAtencion);
   assertThrows(IllegalArgumentException.class,()->administracion.cambiarEstado(d.id,cambio));
  }
+ @Test void filtrosGeograficosIgnoranTildesYAliasDeLima()throws Exception{
+  var f=datos();f.departamento="Lima";f.provincia="Lima";f.distrito="Cercado de Lima";
+  servicio.registrar(f,List.of(),null);
+  var desde=LocalDate.now(DenunciaService.ZONA).minusDays(1);
+  var hasta=LocalDate.now(DenunciaService.ZONA).plusDays(1);
+  var resultado=dashboard.resumen(desde,hasta,"","LIMA","Lima","Lima");
+  assertEquals(1,resultado.get("total"));
+  var ancash=datos();ancash.departamento="Áncash";ancash.provincia="Huaraz";ancash.distrito="Huaraz";
+  servicio.registrar(ancash,List.of(),null);
+  assertEquals(1,dashboard.resumen(desde,hasta,"","ANCASH","HUARAZ","HUARAZ").get("total"));
+ }
 }

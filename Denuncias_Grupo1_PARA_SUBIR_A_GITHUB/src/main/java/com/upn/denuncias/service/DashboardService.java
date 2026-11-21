@@ -2,7 +2,7 @@ package com.upn.denuncias.service;
 import com.upn.denuncias.repository.DenunciaRepository;
 import com.upn.denuncias.model.Denuncia;
 import org.springframework.stereotype.Service;
-import java.time.*;import java.util.*;import java.util.function.Function;
+import java.time.*;import java.util.*;import java.util.function.Function;import java.text.Normalizer;
 @Service
 public class DashboardService {
  private final DenunciaRepository repo;
@@ -19,9 +19,9 @@ public class DashboardService {
   var datos=todos.stream()
     .filter(d->!d.fechaRegistro.toLocalDate().isBefore(desde)&&!d.fechaRegistro.toLocalDate().isAfter(hasta))
     .filter(d->tipo.isBlank()||tipo.equals(d.tipo))
-    .filter(d->dep.isBlank()||dep.equalsIgnoreCase(d.departamento))
-    .filter(d->prov.isBlank()||prov.equalsIgnoreCase(d.provincia))
-    .filter(d->dist.isBlank()||dist.equalsIgnoreCase(d.distrito)).toList();
+    .filter(d->coincide(dep,d.departamento))
+    .filter(d->coincide(prov,d.provincia))
+    .filter(d->coincide(dist,d.distrito)).toList();
   var atendidas=datos.stream().filter(d->"Atendida".equals(d.estado)).toList();
   var tiempos=atendidas.stream().filter(d->d.fechaAtencion!=null).mapToLong(d->Duration.between(d.fechaRegistro,d.fechaAtencion).toMinutes()).average();
   Map<String,Long> meses=new LinkedHashMap<>();for(YearMonth m=YearMonth.from(desde);!m.isAfter(YearMonth.from(hasta));m=m.plusMonths(1))meses.put(m.toString(),0L);
@@ -43,6 +43,16 @@ public class DashboardService {
   r.put("opcionesProvincia",opciones(registrosDepartamento,d->d.provincia));
   r.put("opcionesDistrito",opciones(registrosProvincia,d->d.distrito));
   return r;
+ }
+ private boolean coincide(String filtro,String valor){
+  if(filtro==null||filtro.isBlank())return true;
+  return normalizar(filtro).equals(normalizar(valor));
+ }
+ private String normalizar(String valor){
+  String limpio=Normalizer.normalize(Objects.toString(valor,""),Normalizer.Form.NFD)
+    .replaceAll("\\p{M}+","").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]","");
+  // El formulario de muestra usa "Cercado de Lima"; el UBIGEO oficial lo denomina "Lima".
+  return limpio.equals("cercadodelima")?"lima":limpio;
  }
  private List<String> opciones(List<Denuncia> datos,Function<Denuncia,String> campo){
   return datos.stream().map(campo).filter(Objects::nonNull).map(String::trim).filter(v->!v.isEmpty())
