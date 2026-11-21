@@ -114,8 +114,8 @@ public class AdministracionService {
         var cambios=historial.findByDenunciaIdOrderByFechaCambioAsc(id).stream().map(h->
             Map.of("estado",h.estado,"fecha",h.fechaCambio,"nota",h.nota==null?"":h.nota)).toList();
         res.put("historial",cambios);
-        var adjuntos=jdbc.query("SELECT nombre_archivo,tipo_archivo,peso_bytes FROM evidencia WHERE id_denuncia=?",
-            (rs,i)->Map.of("nombre",rs.getString("nombre_archivo"),"tipo",rs.getString("tipo_archivo"),
+        var adjuntos=jdbc.query("SELECT id_evidencia,nombre_archivo,tipo_archivo,peso_bytes FROM evidencia WHERE id_denuncia=?",
+            (rs,i)->Map.of("id",rs.getLong("id_evidencia"),"nombre",rs.getString("nombre_archivo"),"tipo",rs.getString("tipo_archivo"),
                 "tamano",rs.getLong("peso_bytes")),id);
         res.put("evidencias",adjuntos);
         return res;
