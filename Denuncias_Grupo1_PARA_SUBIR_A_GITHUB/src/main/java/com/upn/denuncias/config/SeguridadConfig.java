@@ -31,7 +31,7 @@ public class SeguridadConfig {
             .requestMatchers("/", "/inicio", "/modalidad", "/identificacion", "/verificacion-demo", "/formulario", "/confirmacion", "/personal/login",
                 "/error", "/css/**", "/js/**", "/img/**", "/vendor/**",
                 "/api/tipos", "/api/identidad-demo/**", "/api/denuncias", "/api/registro-confirmado").permitAll()
-            .requestMatchers("/personal/**", "/api/dashboard", "/api/admin/**").hasRole("ADMIN")
+            .requestMatchers("/personal/gestion", "/api/admin/**").hasRole("ADMIN")\n            .requestMatchers("/personal/dashboard", "/api/dashboard").hasAnyRole("ADMIN","ASISTENTE")
             .anyRequest().denyAll())
             .formLogin(form -> form.loginPage("/personal/login").loginProcessingUrl("/personal/login").defaultSuccessUrl("/personal/dashboard", true).permitAll())
             .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/personal/login?logout").permitAll())
