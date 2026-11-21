@@ -163,7 +163,8 @@ async function mostrarDetalleDenuncia(id){
   }
   for(const a of d.evidencias){
    const li=document.createElement('li');
-   li.textContent=a.nombre+' ('+a.tipo+', '+(a.tamano/1024/1024).toFixed(2)+' MB)';
+   const enlace=document.createElement('a');enlace.href='/api/admin/evidencias/'+encodeURIComponent(a.id);enlace.target='_blank';enlace.rel='noopener';enlace.textContent='Abrir '+a.nombre;
+   li.append(enlace,document.createTextNode(' ('+a.tipo+', '+(a.tamano/1024/1024).toFixed(2)+' MB)'));
    $('detalle-evidencias').append(li);
   }
   if(!d.evidencias.length){
