@@ -20,9 +20,12 @@ public class SeguridadConfig {
     @Bean
     UserDetailsService usuarios(@Value("${app.admin.usuario:admin}") String usuario,
                                 @Value("${app.admin.clave:CONFIGURAR_CLAVE_ADMIN_EN_RAILWAY}") String clave,
+                                @Value("${app.asistente.usuario:asistente}") String usuarioAsistente,
+                                @Value("${app.asistente.clave:CONFIGURAR_CLAVE_ASISTENTE_EN_RAILWAY}") String claveAsistente,
                                 PasswordEncoder encoder) {
-        return new InMemoryUserDetailsManager(User.withUsername(usuario)
-            .password(encoder.encode(clave)).roles("ADMIN").build());
+        return new InMemoryUserDetailsManager(
+            User.withUsername(usuario).password(encoder.encode(clave)).roles("ADMIN").build(),
+            User.withUsername(usuarioAsistente).password(encoder.encode(claveAsistente)).roles("ASISTENTE").build());
     }
 
     @Bean
@@ -31,7 +34,8 @@ public class SeguridadConfig {
             .requestMatchers("/", "/inicio", "/modalidad", "/identificacion", "/verificacion-demo", "/formulario", "/confirmacion", "/personal/login",
                 "/error", "/css/**", "/js/**", "/img/**", "/vendor/**",
                 "/api/tipos", "/api/identidad-demo/**", "/api/denuncias", "/api/registro-confirmado").permitAll()
-            .requestMatchers("/personal/gestion", "/api/admin/**").hasRole("ADMIN")\n            .requestMatchers("/personal/dashboard", "/api/dashboard").hasAnyRole("ADMIN","ASISTENTE")
+            .requestMatchers("/personal/gestion", "/api/admin/**").hasRole("ADMIN")
+            .requestMatchers("/personal/dashboard", "/api/dashboard").hasAnyRole("ADMIN","ASISTENTE")
             .anyRequest().denyAll())
             .formLogin(form -> form.loginPage("/personal/login").loginProcessingUrl("/personal/login").defaultSuccessUrl("/personal/dashboard", true).permitAll())
             .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/personal/login?logout").permitAll())
