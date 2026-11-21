@@ -1,13 +1,35 @@
 'use strict';
-let graficos=[],numeroPeticion=0,ubicacionesInicializadas=false;
-let filtrosGuardados={};try{filtrosGuardados=JSON.parse(localStorage.getItem('dashboardFiltros')||'{}');}catch{localStorage.removeItem('dashboardFiltros');}
+let graficos=[],numeroPeticion=0,catalogoUbigeo=[];
+let filtrosGuardados={};
+try{filtrosGuardados=JSON.parse(localStorage.getItem('dashboardFiltros')||'{}');}
+catch{localStorage.removeItem('dashboardFiltros');}
 ['desde','hasta'].forEach(id=>{if(filtrosGuardados[id]&&$(id))$(id).value=filtrosGuardados[id];});
 const camposUbicacion=['filtro-departamento','filtro-provincia','filtro-distrito'];
-function llenarSelect(id,valores,seleccion){
+const normalizarUbigeo=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-PE').replace(/[^a-z0-9]/g,'');
+function llenarSelect(id,valores,seleccion,etiqueta){
  const s=$(id),actual=seleccion===undefined?s.value:seleccion;
- s.replaceChildren(new Option(id==='filtro-provincia'?'Todas':'Todos',''));
+ s.replaceChildren(new Option(etiqueta|| (id==='filtro-provincia'?'Todas':'Todos'),''));
  for(const v of (valores||[]))s.add(new Option(v,v));
- s.value=[...s.options].some(o=>o.value===actual)?actual:'';
+ const encontrado=[...s.options].find(o=>normalizarUbigeo(o.value)===normalizarUbigeo(actual));
+ s.value=encontrado?encontrado.value:'';
+}
+function departamentoSeleccionado(){
+ const valor=$('filtro-departamento').value;
+ return catalogoUbigeo.find(d=>normalizarUbigeo(d.nombre)===normalizarUbigeo(valor));
+}
+function provinciaSeleccionada(){
+ const dep=departamentoSeleccionado(),valor=$('filtro-provincia').value;
+ return dep?.provincias.find(p=>normalizarUbigeo(p.nombre)===normalizarUbigeo(valor));
+}
+function actualizarProvincias(seleccion=''){
+ const dep=departamentoSeleccionado();
+ llenarSelect('filtro-provincia',(dep?.provincias||[]).map(p=>p.nombre),seleccion,'Todas');
+ actualizarDistritos();
+}
+function actualizarDistritos(seleccion=''){
+ const prov=provinciaSeleccionada();
+ llenarSelect('filtro-distrito',(prov?.distritos||[]).map(d=>d.nombre),seleccion,'Todos');
+ actualizarJerarquia();
 }
 function actualizarJerarquia(){
  const departamento=$('filtro-departamento').value,provincia=$('filtro-provincia').value;
@@ -18,19 +40,29 @@ function guardarFiltros(){
  const v={};['desde','hasta','filtro-tipo',...camposUbicacion].forEach(id=>v[id]=$(id).value);
  localStorage.setItem('dashboardFiltros',JSON.stringify(v));
 }
-function restaurarFiltros(){
- try{
-  const v=JSON.parse(localStorage.getItem('dashboardFiltros')||'{}');
-  ['desde','hasta'].forEach(id=>{if($(id)&&v[id])$(id).value=v[id];});
- }catch{localStorage.removeItem('dashboardFiltros');}
+function inicializarUbicaciones(){
+ llenarSelect('filtro-departamento',catalogoUbigeo.map(d=>d.nombre),filtrosGuardados['filtro-departamento']||'','Todos');
+ actualizarProvincias(filtrosGuardados['filtro-provincia']||'');
+ actualizarDistritos(filtrosGuardados['filtro-distrito']||'');
+ actualizarJerarquia();
 }
-restaurarFiltros();
-api('/api/tipos').then(tipos=>{
- tipos.forEach(t=>$('filtro-tipo').add(new Option(t,t)));
- const tipoGuardado=filtrosGuardados['filtro-tipo'];
- if(tipoGuardado&&[...$('filtro-tipo').options].some(o=>o.value===tipoGuardado))$('filtro-tipo').value=tipoGuardado;
- cargar();
-}).catch(e=>{$('dashboard-error').textContent=e.message;cargar();});
+async function iniciar(){
+ try{
+  const [tipos,ubicaciones]=await Promise.all([api('/api/tipos'),api('/data/ubigeo-peru.json')]);
+  catalogoUbigeo=ubicaciones.departamentos||[];
+  if(catalogoUbigeo.length!==25)throw new Error('El catálogo geográfico no está completo.');
+  tipos.forEach(t=>$('filtro-tipo').add(new Option(t,t)));
+  const tipoGuardado=filtrosGuardados['filtro-tipo'];
+  if(tipoGuardado&&[...$('filtro-tipo').options].some(o=>o.value===tipoGuardado))$('filtro-tipo').value=tipoGuardado;
+  inicializarUbicaciones();
+  guardarFiltros();
+  await cargar();
+ }catch(e){
+  $('dashboard-error').textContent='No se pudo cargar el catálogo de ubicaciones: '+e.message;
+  $('dashboard-status').textContent='No se pudieron inicializar los filtros.';
+ }
+}
+iniciar();
 function tabla(id,datos){
  const t=$(id);t.replaceChildren();
  for(const[k,v]of Object.entries(datos)){
@@ -51,32 +83,11 @@ async function cargar(){
  try{
   const r=await api('/api/dashboard?'+q);
   if(n!==numeroPeticion)return;
-  const departamentoSolicitado=q.get('departamento'),provinciaSolicitada=q.get('provincia'),distritoSolicitado=q.get('distrito');
-  const departamentoDeseado=$('filtro-departamento').value||(!ubicacionesInicializadas?(filtrosGuardados['filtro-departamento']||''):'');
-  llenarSelect('filtro-departamento',r.opcionesDepartamento,departamentoDeseado);
-  const departamentoActual=$('filtro-departamento').value;
-  if(departamentoActual!==departamentoSolicitado){
-   if(!departamentoActual){$('filtro-provincia').value='';$('filtro-distrito').value='';}
-   actualizarJerarquia();if(ubicacionesInicializadas)guardarFiltros();cargar();return;
-  }
-  const provinciaDeseada=departamentoActual?($('filtro-provincia').value||(!ubicacionesInicializadas?(filtrosGuardados['filtro-provincia']||''):'')):'';
-  llenarSelect('filtro-provincia',r.opcionesProvincia,provinciaDeseada);
-  const provinciaActual=$('filtro-provincia').value;
-  if(provinciaActual!==provinciaSolicitada){
-   if(!provinciaActual)$('filtro-distrito').value='';
-   actualizarJerarquia();if(ubicacionesInicializadas)guardarFiltros();cargar();return;
-  }
-  const distritoDeseado=provinciaActual?($('filtro-distrito').value||(!ubicacionesInicializadas?(filtrosGuardados['filtro-distrito']||''):'')):'';
-  llenarSelect('filtro-distrito',r.opcionesDistrito,distritoDeseado);
-  const distritoActual=$('filtro-distrito').value;
-  if(distritoActual!==distritoSolicitado){
-   actualizarJerarquia();if(ubicacionesInicializadas)guardarFiltros();cargar();return;
-  }
-  ubicacionesInicializadas=true;actualizarJerarquia();guardarFiltros();
   $('k-total').textContent=r.total;$('k-atendidas').textContent=r.atendidas;$('k-pendientes').textContent=r.pendientes;$('k-promedio').textContent=r.promedioHoras===null?'Sin datos':r.promedioHoras.toLocaleString('es-PE')+' h';
   graficos.forEach(c=>c.destroy());graficos=[];
   dibujar('chart-tipo','bar',r.porTipo);dibujar('chart-estado','doughnut',r.porEstado);dibujar('chart-mes','line',r.porMes);dibujar('chart-modalidad','doughnut',r.porModalidad);dibujar('chart-distritos','bar',r.porDistritos);
   tabla('tabla-tipo',r.porTipo);tabla('tabla-estado',r.porEstado);tabla('tabla-mes',r.porMes);tabla('tabla-modalidad',r.porModalidad);tabla('tabla-distritos',r.porDistritos);
+  guardarFiltros();
   $('dashboard-status').textContent=(r.total===0?'No hay denuncias en este periodo.':'Indicadores actualizados.')+' Periodo: '+r.desde+' a '+r.hasta+'. Datos simulados.';
   if(!window.Chart)$('dashboard-error').textContent='No se pudo cargar la biblioteca de gráficos. Los valores se encuentran en las tablas.';
  }catch(e){
@@ -89,14 +100,17 @@ async function cargar(){
 }
 $('filtros').onsubmit=e=>{e.preventDefault();cargar();};
 $('filtro-departamento').onchange=()=>{
- $('filtro-provincia').value='';$('filtro-distrito').value='';actualizarJerarquia();guardarFiltros();cargar();
+ actualizarProvincias();actualizarDistritos();guardarFiltros();cargar();
 };
 $('filtro-provincia').onchange=()=>{
- $('filtro-distrito').value='';actualizarJerarquia();guardarFiltros();cargar();
+ actualizarDistritos();guardarFiltros();cargar();
 };
 $('filtro-distrito').onchange=()=>{guardarFiltros();cargar();};
 ['filtro-tipo','desde','hasta'].forEach(id=>$(id).onchange=()=>{guardarFiltros();cargar();});
 $('restablecer').onclick=()=>{
  $('filtros').reset();localStorage.removeItem('dashboardFiltros');
- camposUbicacion.forEach(id=>$(id).value='');actualizarJerarquia();cargar();
+ $('filtro-tipo').value='';
+ llenarSelect('filtro-departamento',catalogoUbigeo.map(d=>d.nombre),'','Todos');
+ actualizarProvincias();actualizarDistritos();actualizarJerarquia();
+ guardarFiltros();cargar();
 };
