@@ -25,7 +25,8 @@ public class DashboardService {
   porDistrito.entrySet().stream().sorted((a,b)->Long.compare(b.getValue(),a.getValue())).limit(8)
     .forEach(e->distritos.put(e.getKey(),e.getValue()));
   r.put("porDistritos",distritos);
-  r.put("porMes",meses);r.put("desde",desde);r.put("hasta",hasta);\n  var todos=repo.findAll();r.put("opcionesDepartamento",todos.stream().map(d->d.departamento).filter(Objects::nonNull).distinct().sorted().toList());r.put("opcionesProvincia",todos.stream().map(d->d.provincia).filter(Objects::nonNull).distinct().sorted().toList());r.put("opcionesDistrito",todos.stream().map(d->d.distrito).filter(Objects::nonNull).distinct().sorted().toList());return r;
+  r.put("porMes",meses);r.put("desde",desde);r.put("hasta",hasta);
+  var todos=repo.findAll();r.put("opcionesDepartamento",todos.stream().map(d->d.departamento).filter(Objects::nonNull).distinct().sorted().toList());r.put("opcionesProvincia",todos.stream().map(d->d.provincia).filter(Objects::nonNull).distinct().sorted().toList());r.put("opcionesDistrito",todos.stream().map(d->d.distrito).filter(Objects::nonNull).distinct().sorted().toList());return r;
  }
  private Map<String,Long> contar(List<Denuncia> datos,List<String> claves,Function<Denuncia,String> campo){Map<String,Long> m=new LinkedHashMap<>();claves.forEach(k->m.put(k,0L));datos.forEach(d->m.merge(campo.apply(d),1L,Long::sum));return m;}
 }
