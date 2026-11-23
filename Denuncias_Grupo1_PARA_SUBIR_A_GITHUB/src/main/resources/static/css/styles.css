@@ -122,3 +122,8 @@ body.contrast .admin-nav-link[aria-current="page"]{background:#ffe66b!important;
 @media(max-width:650px){.admin-nav{flex-direction:column}.admin-nav-link{width:100%}}
 
 .access-hint{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;margin:18px 0 24px;border:2px solid #0b3b60;border-left:7px solid #0b3b60;border-radius:9px;background:#eef6fc;color:#142b3e;box-shadow:0 3px 12px #00000012}.access-hint>span{font-size:2rem;line-height:1}.access-hint p{margin:4px 0 0}.access-hint button{margin-left:auto;border:1px solid #657d8e;background:#fff;border-radius:6px;min-width:40px;min-height:40px;font-size:1.3rem}.access-launch{border:3px solid #0b3b60!important;box-shadow:0 0 0 4px #fff,0 4px 16px #0004!important;font-weight:700!important}.easy-reading{line-height:1.85;letter-spacing:.015em}.easy-reading p,.easy-reading label,.easy-reading input,.easy-reading select,.easy-reading button{font-size:1.08em}.easy-reading .small{font-size:1em;color:#333}.contrast .access-hint{background:#000;color:#fff;border-color:#ffe66b}.contrast .access-hint button{background:#111;color:#fff}
+
+/* Ayudas del modo simplificado y lupa accesible. */
+.simple-tip{font-size:1rem;line-height:1.55;color:#233d55;background:#eef6fc;border-left:4px solid #0b5b8e;padding:9px 12px;margin:6px 0 12px;border-radius:4px}
+.magnifier-view{max-width:min(400px,calc(100vw - 20px));min-width:0;width:max-content;max-height:70vh;overflow:auto;font-size:clamp(24px,2.4vw,32px);font-weight:650;line-height:1.45;background:#fffbed;color:#111;border:3px solid #a41d2a;box-shadow:0 8px 25px #0005}
+body.contrast .simple-tip{background:#101010;color:#fff;border-color:#ffe66b}

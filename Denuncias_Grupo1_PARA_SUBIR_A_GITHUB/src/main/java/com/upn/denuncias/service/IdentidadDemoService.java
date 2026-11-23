@@ -1,10 +1,7 @@
 package com.upn.denuncias.service;
 
 import org.springframework.stereotype.Service;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
 import java.security.SecureRandom;
-import java.sql.Statement;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
@@ -15,7 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class IdentidadDemoService {
     private static final long VIGENCIA_SEGUNDOS = 300;
-    private final JdbcTemplate jdbc;
     private final SecureRandom aleatorio = new SecureRandom();
     private final Map<String, Reto> retos = new ConcurrentHashMap<>();
 
@@ -25,7 +21,6 @@ public class IdentidadDemoService {
         volatile Perfil perfil;
     }
 
-    public IdentidadDemoService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public String nuevo() {
         retos.entrySet().removeIf(e -> Instant.now().isAfter(e.getValue().vence));
@@ -43,9 +38,8 @@ public class IdentidadDemoService {
         return reto.perfil != null ? "CONFIRMADO" : "PENDIENTE";
     }
 
-    /** Asocia el identificador escogido por el participante con su perfil de prueba.
-     *  El mismo número puede reutilizarse solo con nombres coincidentes.
-     *  No constituye verificación de identidad ni sirve como autenticación.
+    /** Perfil de demostración temporal y exclusivo de cada QR.
+     * No se compara ni bloquea por un número usado en pruebas anteriores.
      */
     public Perfil confirmar(String token, String nombres, String apellidos, String correo, String numero) {
         Reto reto = token == null ? null : retos.get(token);
@@ -56,21 +50,6 @@ public class IdentidadDemoService {
         synchronized (reto) {
             if (reto.perfil != null)
                 throw new IllegalArgumentException("Este QR ya fue confirmado.");
-            var existentes=jdbc.query(
-                "SELECT nombres,apellidos FROM identidad_demo WHERE numero_demo=? LIMIT 1",
-                (rs,i)->new String[]{rs.getString("nombres"),rs.getString("apellidos")},numero);
-            if(!existentes.isEmpty()) {
-                String[] anterior=existentes.get(0);
-                if(!anterior[0].equalsIgnoreCase(nombres)||!anterior[1].equalsIgnoreCase(apellidos))
-                    throw new IllegalArgumentException("Ese identificador ya está asociado a otro participante de prueba. Elige otro número.");
-            } else {
-                try {
-                    jdbc.update("INSERT INTO identidad_demo (numero_demo,nombres,apellidos,correo_ejemplo) VALUES (?,?,?,?)",
-                        numero,nombres,apellidos,correo.isBlank()?null:correo);
-                } catch (org.springframework.dao.DuplicateKeyException ex) {
-                    throw new IllegalArgumentException("Ese identificador acaba de ser registrado. Comprueba los datos o elige otro.");
-                }
-            }
             reto.perfil = new Perfil(numero,nombres+" "+apellidos,correo);
             return reto.perfil;
         }
