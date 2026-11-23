@@ -15,6 +15,7 @@ import java.time.*;import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest @ActiveProfiles("test") @Transactional
 class FlujoTest {
+ @Autowired IdentidadDemoService identidades;
  @Autowired DenunciaService servicio;@Autowired DenunciaRepository repo;@Autowired EvidenciaRepository archivos;@Autowired DashboardService dashboard;@Autowired Validator validator;@Autowired HistorialEstadoRepository historial;@Autowired AdministracionService administracion;
  DenunciaDTO datos(){DenunciaDTO d=new DenunciaDTO();d.solicitud=UUID.randomUUID().toString();d.modalidad="ANONIMA";d.tipo="Robo";d.fechaHecho=LocalDateTime.now(DenunciaService.ZONA).minusDays(2);d.departamento="Lima";d.provincia="Lima";d.distrito="Chorrillos";d.direccion="Dirección ficticia";d.descripcion="Descripción de un hecho de prueba.";d.confirmado=true;return d;}
  @Test void anonimatoCodigoYReenvio()throws Exception{var f=datos();var d=servicio.registrar(f,List.of(),new String[]{"80000001","Demo"});assertNull(d.documento);assertNull(d.nombre);assertTrue(d.codigo.matches("[A-Z0-9]{4}(-[A-Z0-9]{4}){3}"));assertEquals("Pendiente",d.estado);assertTrue(repo.findByCodigo(d.codigo).isPresent());assertEquals(d.id,servicio.registrar(f,List.of(),null).id);assertEquals(1,repo.count());}
@@ -41,5 +42,27 @@ class FlujoTest {
   var ancash=datos();ancash.departamento="Áncash";ancash.provincia="Huaraz";ancash.distrito="Huaraz";
   servicio.registrar(ancash,List.of(),null);
   assertEquals(1,dashboard.resumen(desde,hasta,"","ANCASH","HUARAZ","HUARAZ").get("total"));
+ }
+ @Test void reutilizarDniDemoNoImpideNuevosNombres() {
+  String dni="77277468";
+  String primerToken=identidades.nuevo();
+  var primera=identidades.confirmar(primerToken,"Ana María","Rosas Martinez","ejemplo@gmail.com",dni);
+  assertEquals("Ana María Rosas Martinez",primera.nombre());
+  assertEquals("CONFIRMADO",identidades.estado(primerToken));
+  String segundoToken=identidades.nuevo();
+  var segunda=identidades.confirmar(segundoToken,"Lucía","Prueba","",dni);
+  assertEquals("Lucía Prueba",segunda.nombre());
+  assertEquals(dni,segunda.numero());
+  assertThrows(IllegalArgumentException.class,()->identidades.confirmar(segundoToken,"Otro","Participante","",dni));
+  identidades.eliminar(primerToken);
+  identidades.eliminar(segundoToken);
+ }
+ @Test void reutilizarDniNoMezclaCiudadanosDePrueba() throws Exception {
+  var f=datos();f.modalidad="IDENTIFICADA";
+  var uno=servicio.registrar(f,List.of(),new String[]{"77277468","Ana María Rosas Martinez","ejemplo@gmail.com"});
+  var g=datos();g.modalidad="IDENTIFICADA";
+  var dos=servicio.registrar(g,List.of(),new String[]{"77277468","Lucía Prueba",""});
+  assertNotEquals(uno.idCiudadano,dos.idCiudadano);
+  assertEquals(uno.documento,dos.documento);
  }
 }

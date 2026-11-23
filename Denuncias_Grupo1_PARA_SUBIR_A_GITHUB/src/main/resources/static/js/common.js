@@ -161,8 +161,8 @@ function actualizarFacil(){
  $('lectura-facil').textContent=facil?'Activado':'Desactivado';
  $('lectura-facil').setAttribute('aria-pressed',String(facil));
  localStorage.setItem('lecturaFacil',facil);
- traducirTextoFacil(document.body);
  mostrarAyudasSimplificadas();
+ traducirTextoFacil(document.body);
  document.querySelectorAll('[data-simple]').forEach(el=>{if(!el.dataset.originalText)el.dataset.originalText=el.textContent;el.textContent=facil?el.dataset.simple:el.dataset.originalText;});
  if(facil){
   if(!avisoLecturaFacil){avisoLecturaFacil=document.createElement('aside');avisoLecturaFacil.className='easy-help';avisoLecturaFacil.setAttribute('role','status');avisoLecturaFacil.innerHTML='<strong>Modo simplificado activado</strong><p>En esta página usamos palabras cotidianas. Debajo de las preguntas verás una pequeña explicación de qué hacer.</p>';}
@@ -170,7 +170,7 @@ function actualizarFacil(){
  }else if(avisoLecturaFacil?.isConnected)avisoLecturaFacil.remove();
 }
 $('lectura-facil').onclick=()=>{facil=!facil;actualizarFacil();};actualizarFacil();
-const observarLecturaFacil=new MutationObserver(cambios=>{if(!facil)return;for(const cambio of cambios)for(const nodo of cambio.addedNodes)if(nodo.nodeType===Node.ELEMENT_NODE)traducirTextoFacil(nodo);});
+const observarLecturaFacil=new MutationObserver(cambios=>{if(!facil)return;for(const cambio of cambios)for(const nodo of cambio.addedNodes)if(nodo.nodeType===Node.ELEMENT_NODE){mostrarAyudasSimplificadas();traducirTextoFacil(nodo);}});
 observarLecturaFacil.observe(document.body,{childList:true,subtree:true});
 const observarAyudas=new MutationObserver(cambios=>{
  if(!facil)return;
