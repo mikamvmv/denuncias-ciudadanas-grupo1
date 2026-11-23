@@ -76,15 +76,15 @@ public class IdentidadDemoController {
 
     @PostMapping("/confirmar")
     public Map<String,String> confirmar(@RequestBody Map<String,String> datos, HttpSession session) {
-        // Solo nombres inventados: prohibido introducir datos de identidad reales.
+        // La identidad se utiliza solo para la demostración: no se valida contra RENIEC.
         String nombre = java.util.Objects.toString(datos.get("nombre"),"").trim();
         String apellido = java.util.Objects.toString(datos.get("apellido"),"").trim();
         if (nombre.length()<2 || apellido.length()<2 || nombre.length()>40 || apellido.length()>40
             || !nombre.matches("[\\p{L} .'-]+") || !apellido.matches("[\\p{L} .'-]+"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Escribe un nombre y apellido ficticios válidos (2 a 40 caracteres).");
         String correo=java.util.Objects.toString(datos.get("correo"),"").trim().toLowerCase(java.util.Locale.ROOT);
-        if (correo.length()>150 || (!correo.isBlank() && !correo.matches("[a-z0-9._%+\\-]+@example\\.invalid")))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Usa un correo de ejemplo terminado en @example.invalid o deja el campo vacío.");
+        if (correo.length()>150 || (!correo.isBlank() && !correo.matches("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$")))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Introduce un correo válido o deja el campo vacío.");
         String numero=java.util.Objects.toString(datos.get("identificador"),"").trim();
         var perfil=retos.confirmar(datos.get("token"),nombre,apellido,correo,numero);
         session.setAttribute("identidad",new String[]{perfil.numero(),perfil.nombre(),perfil.correo()});

@@ -9,16 +9,16 @@
 <p>Prototipo universitario: no verifica identidades, no consulta RENIEC y no pertenece al servicio oficial ID Perú.</p>
 <div class="info-card text-start my-4" id="verificacion-demo-explicacion">
 <p><strong>Información del denunciante</strong></p>
-<p class="small">Introduce nombres inventados para esta prueba (por ejemplo, Ana Prueba). No uses nombres reales, DNI, correo, teléfono ni contraseña.</p>
+<p class="small">No es necesario introducir nombres reales en esta prueba. Puede usar nombres, DNI, correo ficticios</p>
 </div>
 <form id="confirmar-identidad-demo" class="identity-form text-start">
 <label for="nombre-demo">Nombres *</label>
-<input id="nombre-demo" name="nombre" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Ana">
+<input id="nombre-demo" name="nombre" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Ana María">
 <label for="apellido-demo">Apellidos *</label>
-<input id="apellido-demo" name="apellido" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Prueba">
+<input id="apellido-demo" name="apellido" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Rosas Martinez">
 <label for="dni-demo">DNI *</label>
-<input id="dni-demo" name="identificador" class="form-control" type="text" inputmode="numeric" minlength="8" maxlength="8" pattern="[0-9]{8}" placeholder="Ej.: 82736490" autocomplete="off" required aria-describedby="dni-ayuda">
-<p class="small" id="dni-ayuda">Elige un número de ocho cifras para las pruebas. Para esta demostración, el número ingresado no se verifica con RENIEC. Si registras otra denuncia, usa el mismo número y los mismos nombres de prueba para asociarlas.</p><label for="correo-demo">Correo electrónico (opcional)</label><input id="correo-demo" name="correo" type="email" class="form-control" maxlength="150" autocomplete="off" placeholder="ejemplo@example.invalid"><p class="small">Para esta práctica utiliza únicamente un correo de ejemplo terminado en @example.invalid.</p>
+<input id="dni-demo" name="identificador" class="form-control" type="text" inputmode="numeric" minlength="8" maxlength="8" pattern="[0-9]{8}" placeholder="Ej. 77277468" autocomplete="off" required aria-describedby="dni-ayuda">
+<p class="small" id="dni-ayuda">Esta es una demostración, el número de DNI ingresado no se verifica con RENIEC</p><label for="correo-demo">Correo electrónico (opcional)</label><input id="correo-demo" name="correo" type="email" class="form-control" maxlength="150" autocomplete="off" placeholder="ejemplo@gmail.com">
 <label class="confirm-check"><input type="checkbox" id="consentimiento-demo" required> Entiendo que esta es una simulación académica y que utilizaré únicamente datos inventados.</label>
 <button type="submit" class="btn btn-primary mt-3">Guardar y continuar a la denuncia</button>
 </form>
@@ -30,5 +30,5 @@
 <p class="small">Después de confirmar puedes continuar desde este dispositivo o desde la computadora donde apareció el QR.</p>
 </section></main>
 <div th:replace="~{fragmentos/base :: apoyo}"></div>
-<script src="/js/identidad-demo.js" defer></script>
+<script src="/js/identidad-demo.js?v=correo-normal" defer></script>
 </body></html>

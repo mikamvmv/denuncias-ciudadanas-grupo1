@@ -31,6 +31,28 @@ function actualizarEscala(){document.documentElement.style.fontSize=(16*escala)+
 actualizarEscala();$('texto-mas').onclick=()=>{escala=Math.min(1.5,+(escala+.1).toFixed(1));actualizarEscala();};$('texto-menos').onclick=()=>{escala=Math.max(.9,+(escala-.1).toFixed(1));actualizarEscala();};
 // Traducciones y explicaciones para que el sistema use palabras cotidianas.
 const palabrasFaciles={
+ "REGISTRO DE IDENTIFICACIÓN":"Escribe tus datos para la prueba",
+ "Nombres *":"Tus nombres *",
+ "Apellidos *":"Tus apellidos *",
+ "DNI *":"Número de DNI *",
+ "Correo electrónico (opcional)":"Tu correo (si deseas escribirlo)",
+ "Guardar y continuar a la denuncia":"Guardar mis datos y seguir",
+ "Generar otro código QR":"Mostrar un código nuevo",
+ "Información del denunciante":"Tus datos para esta prueba",
+ "Subcategoría *":"¿Qué ocurrió específicamente? *",
+ "Departamento *":"¿En qué departamento ocurrió? *",
+ "Provincia *":"¿En qué provincia ocurrió? *",
+ "Distrito *":"¿En qué distrito ocurrió? *",
+ "¿Qué tipo de arma u objeto era? (opcional)":"¿Qué arma u objeto viste? (opcional)",
+ "Tipo de vehículo *":"¿Qué vehículo era? *",
+ "¿Observaste algún objeto potencialmente peligroso involucrado?":"¿Viste un arma u objeto que pudiera hacer daño?",
+ "Detalles complementarios (opcional)":"Más preguntas (puedes dejarlas vacías)",
+ "Revisar y registrar denuncia":"Revisar mis respuestas",
+ "Confirmar denuncia":"Enviar esta denuncia de prueba",
+ "¿Cómo leer estos resultados?":"¿Qué significan estos números?",
+ "Datos de la víctima":"Datos de la persona afectada",
+ "Datos del denunciado":"Datos de la persona señalada",
+
  'FORMULARIO DE DENUNCIA':'Formulario para contar lo que pasó',
  'Detalles del incidente':'Información sobre lo que pasó',
  'Detalles del incidente (opcional)':'Más información (opcional)',
@@ -74,6 +96,59 @@ const palabrasFaciles={
  'Datos del denunciado':'Información de la persona señalada',
  'Prototipo académico. No se envían denuncias reales a las autoridades.':'Este es un proyecto universitario de demostración. No envía reportes reales a la Policía.'
 };
+
+const ayudasSimplificadas={
+ 'Nombres *':'Escribe el nombre que usarás en esta prueba. No se verifica con RENIEC.',
+ 'Apellidos *':'Escribe tus apellidos para esta demostración.',
+ 'DNI *':'Escribe ocho números seguidos, sin espacios ni guiones.',
+ 'Correo electrónico (opcional)':'Si deseas escribir un correo, puedes hacerlo. También puedes dejarlo vacío.',
+ 'Fecha del incidente *':'Marca en el calendario el día en que ocurrió el hecho.',
+ 'Hora aproximada *':'Elige hora y minutos. AM es antes del mediodía y PM es después.',
+ 'Categoría de denuncia *':'Elige el grupo que más se parezca al problema.',
+ 'Subcategoría *':'Elige qué ocurrió específicamente.',
+ 'Departamento *':'Primero elige el departamento donde ocurrió el hecho.',
+ 'Provincia *':'Luego elige la provincia que pertenece a ese departamento.',
+ 'Distrito *':'Por último elige un distrito de esa provincia.',
+ 'Dirección o referencia *':'Escribe la calle, avenida o lugar conocido cerca de donde ocurrió.',
+ 'Relato del incidente *':'Cuenta con tus palabras qué ocurrió. Incluye cuándo y dónde, si lo sabes.',
+ 'Adjuntar archivos':'Si tienes una foto, video o documento para mostrar, puedes agregarlo. No es obligatorio.',
+ 'Placa / matrícula':'Si conoces la placa, escribe las letras y números. Si no la conoces, déjalo vacío.',
+ 'Tipo de vehículo *':'Elige si era carro, mototaxi, moto lineal u otro vehículo.',
+ '¿Qué tipo de arma u objeto era? (opcional)':'Elige lo que viste. Si no lo sabes, marca «No sé el tipo».',
+ 'Datos de la víctima':'Puedes indicar quién fue la persona afectada, si lo deseas.',
+ 'Datos del denunciado':'Puedes indicar quién habría causado el hecho, si lo sabes.',
+ 'Periodo: desde':'Elige el primer día que quieres ver en los resultados.',
+ 'Periodo: hasta':'Elige el último día que quieres ver en los resultados.',
+ 'Tipo de denuncia':'Puedes ver todos los problemas o solo uno.',
+ 'Departamento':'Puedes ver todos los departamentos o seleccionar uno.',
+ 'Provincia':'Para elegir una provincia, primero selecciona su departamento.',
+ 'Distrito':'Para elegir un distrito, primero selecciona su provincia.'
+};
+const ayudasSecciones={
+ 'Detalles del incidente':'Primero indica qué ocurrió y cuándo pasó.',
+ 'Ubicación del incidente':'Indica dónde ocurrió el hecho. Empieza por el departamento.',
+ 'Descripción de los hechos':'Explica lo que pasó con tus propias palabras.',
+ 'Evidencias':'Si tienes imágenes o documentos, puedes adjuntarlos. También puedes continuar sin ellos.',
+ 'Denuncias ciudadanas':'Aquí aparecen los resultados y puedes elegir qué denuncias quieres ver.',
+ 'REGISTRO DE IDENTIFICACIÓN':'Tus datos son solo para practicar cómo funciona la página.'
+};
+function mostrarAyudasSimplificadas(){
+ document.querySelectorAll('main label,main h1,main h2').forEach(el=>{
+  if(el.closest('.simple-tip'))return;
+  const original=el.dataset.ayudaOriginal||el.textContent.trim();
+  if(!el.dataset.ayudaOriginal)el.dataset.ayudaOriginal=original;
+  const ayuda=el.tagName==='LABEL'?ayudasSimplificadas[original]:ayudasSecciones[original];
+  if(!ayuda)return;
+  let siguiente=el.nextElementSibling;
+  if(!siguiente?.classList.contains('simple-tip')){
+   siguiente=document.createElement('p');siguiente.className='simple-tip';
+   siguiente.setAttribute('role','note');el.insertAdjacentElement('afterend',siguiente);
+  }
+  siguiente.textContent=ayuda;siguiente.hidden=!facil;
+ });
+ document.querySelectorAll('.simple-tip').forEach(p=>p.hidden=!facil);
+}
+
 const textosOriginales=new WeakMap();
 let avisoLecturaFacil=null;
 function traducirTextoFacil(raiz){
@@ -86,16 +161,43 @@ function actualizarFacil(){
  $('lectura-facil').textContent=facil?'Activado':'Desactivado';
  $('lectura-facil').setAttribute('aria-pressed',String(facil));
  localStorage.setItem('lecturaFacil',facil);
+ mostrarAyudasSimplificadas();
  traducirTextoFacil(document.body);
  document.querySelectorAll('[data-simple]').forEach(el=>{if(!el.dataset.originalText)el.dataset.originalText=el.textContent;el.textContent=facil?el.dataset.simple:el.dataset.originalText;});
  if(facil){
-  if(!avisoLecturaFacil){avisoLecturaFacil=document.createElement('aside');avisoLecturaFacil.className='easy-help';avisoLecturaFacil.setAttribute('role','status');avisoLecturaFacil.innerHTML='<strong>Lectura fácil activada</strong><p>Usamos palabras más sencillas. Si aparece una palabra que no entiendes, busca la explicación debajo del título o pregunta al personal que te está ayudando.</p>';}
+  if(!avisoLecturaFacil){avisoLecturaFacil=document.createElement('aside');avisoLecturaFacil.className='easy-help';avisoLecturaFacil.setAttribute('role','status');avisoLecturaFacil.innerHTML='<strong>Modo simplificado activado</strong><p>En esta página usamos palabras cotidianas. Debajo de las preguntas verás una pequeña explicación de qué hacer.</p>';}
   const main=$('contenido');if(main&&!avisoLecturaFacil.isConnected)main.prepend(avisoLecturaFacil);
  }else if(avisoLecturaFacil?.isConnected)avisoLecturaFacil.remove();
 }
 $('lectura-facil').onclick=()=>{facil=!facil;actualizarFacil();};actualizarFacil();
-const observarLecturaFacil=new MutationObserver(cambios=>{if(!facil)return;for(const cambio of cambios)for(const nodo of cambio.addedNodes)if(nodo.nodeType===Node.ELEMENT_NODE)traducirTextoFacil(nodo);});
+const observarLecturaFacil=new MutationObserver(cambios=>{if(!facil)return;for(const cambio of cambios)for(const nodo of cambio.addedNodes)if(nodo.nodeType===Node.ELEMENT_NODE){mostrarAyudasSimplificadas();traducirTextoFacil(nodo);}});
 observarLecturaFacil.observe(document.body,{childList:true,subtree:true});
-const lupaActual=$('lupa');const ventanaLupa=document.createElement('div');ventanaLupa.className='magnifier-view';ventanaLupa.hidden=true;document.body.append(ventanaLupa);lupaActual.textContent='Desactivada';
-lupaActual.onclick=()=>{lupaFlotante=!lupaFlotante;ventanaLupa.hidden=!lupaFlotante;lupaActual.textContent=lupaFlotante?'Activada':'Desactivada';lupaActual.setAttribute('aria-pressed',String(lupaFlotante));if(!lupaFlotante)ventanaLupa.hidden=true;};
-document.addEventListener('mousemove',e=>{if(!lupaFlotante||e.target.closest('#accesibilidad,#teclado'))return;const el=e.target.closest('p,label,button,a,th,td,li,h1,h2,h3,span,input,select,textarea');ventanaLupa.textContent=el?(el.getAttribute('aria-label')||el.innerText||el.value||el.placeholder||'').trim().slice(0,210):'Mueve el puntero sobre un texto';ventanaLupa.style.left=Math.min(e.clientX+22,window.innerWidth-350)+'px';ventanaLupa.style.top=Math.max(8,Math.min(e.clientY+20,window.innerHeight-130))+'px';});
+const observarAyudas=new MutationObserver(cambios=>{
+ if(!facil)return;
+ if(cambios.some(c=>[...c.addedNodes].some(n=>n.nodeType===Node.ELEMENT_NODE&&!n.classList.contains('simple-tip'))))mostrarAyudasSimplificadas();
+});
+observarAyudas.observe(document.body,{childList:true,subtree:true});
+const lupaActual=$('lupa');
+const ventanaLupa=document.createElement('div');
+ventanaLupa.className='magnifier-view';ventanaLupa.hidden=true;
+ventanaLupa.setAttribute('role','status');ventanaLupa.setAttribute('aria-live','off');
+document.body.append(ventanaLupa);
+lupaActual.textContent='Desactivado';
+lupaActual.onclick=()=>{
+ lupaFlotante=!lupaFlotante;ventanaLupa.hidden=true;
+ lupaActual.textContent=lupaFlotante?'Activado':'Desactivado';
+ lupaActual.setAttribute('aria-pressed',String(lupaFlotante));
+};
+function ampliarTexto(el,x,y){
+ if(!lupaFlotante||!el||el.closest('#accesibilidad,#teclado')){ventanaLupa.hidden=true;return;}
+ const origen=el.closest('p,label,button,a,th,td,li,h1,h2,h3,span,strong,summary,input,select,textarea');
+ const texto=(origen?.getAttribute('aria-label')||origen?.innerText||origen?.value||origen?.placeholder||'').trim();
+ if(!texto){ventanaLupa.hidden=true;return;}
+ ventanaLupa.textContent=texto.slice(0,500);ventanaLupa.hidden=false;
+ const ancho=Math.min(400,window.innerWidth-20),alto=Math.min(ventanaLupa.offsetHeight,window.innerHeight-20);
+ ventanaLupa.style.left=Math.max(10,Math.min(x+18,window.innerWidth-ancho-10))+'px';
+ ventanaLupa.style.top=Math.max(10,Math.min(y+18,window.innerHeight-alto-10))+'px';
+}
+document.addEventListener('mousemove',e=>ampliarTexto(e.target,e.clientX,e.clientY));
+document.addEventListener('focusin',e=>{const r=e.target.getBoundingClientRect();ampliarTexto(e.target,r.left,r.bottom);});
+document.addEventListener('mouseleave',()=>ventanaLupa.hidden=true);

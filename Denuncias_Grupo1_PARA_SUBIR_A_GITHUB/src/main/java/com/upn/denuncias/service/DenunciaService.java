@@ -48,8 +48,8 @@ public class DenunciaService {
   if(!d.anonimo){
     String nombre=identidad[1];String[] partes=nombre.split(" ",2);
     String correoDemo=(identidad.length>2 && identidad[2]!=null && !identidad[2].isBlank())?identidad[2]:"demostracion@example.invalid";
-    var registrados=jdbc.query("SELECT id_ciudadano FROM ciudadano WHERE dni=? ORDER BY id_ciudadano LIMIT 1",
-        (rs,i)->rs.getLong("id_ciudadano"),identidad[0]);
+    var registrados=jdbc.query("SELECT id_ciudadano FROM ciudadano WHERE dni=? AND TRIM(CONCAT(nombres, ' ', apellidos))=? ORDER BY id_ciudadano LIMIT 1",
+        (rs,i)->rs.getLong("id_ciudadano"),identidad[0],nombre);
     d.idCiudadano=registrados.isEmpty()
         ? insertar("INSERT INTO ciudadano (nombres, apellidos, dni, correo_electronico, telefono) VALUES (?,?,?,?,?)",
             partes[0],partes.length>1?partes[1]:"Prueba",identidad[0],correoDemo,null)
