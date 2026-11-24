@@ -127,3 +127,17 @@ body.contrast .admin-nav-link[aria-current="page"]{background:#ffe66b!important;
 .simple-tip{font-size:1rem;line-height:1.55;color:#233d55;background:#eef6fc;border-left:4px solid #0b5b8e;padding:9px 12px;margin:6px 0 12px;border-radius:4px}
 .magnifier-view{max-width:min(400px,calc(100vw - 20px));min-width:0;width:max-content;max-height:70vh;overflow:auto;font-size:clamp(24px,2.4vw,32px);font-weight:650;line-height:1.45;background:#fffbed;color:#111;border:3px solid #a41d2a;box-shadow:0 8px 25px #0005}
 body.contrast .simple-tip{background:#101010;color:#fff;border-color:#ffe66b}
+
+/* Visor de lupa: no intercepta el cursor y respeta el estado desactivado. */
+#visor-lupa.magnifier-view{
+ position:fixed!important;z-index:2147483646!important;
+ display:block;pointer-events:none;
+ box-sizing:border-box;width:max-content;max-width:min(420px,calc(100vw - 24px));
+ min-width:0;padding:14px 18px;border:3px solid #9d1727;border-radius:12px;
+ background:#fffbe9;color:#111;box-shadow:0 12px 30px rgba(0,0,0,.28);
+ font-size:clamp(24px,2.3vw,32px);font-weight:700;line-height:1.45;
+ overflow-wrap:anywhere;white-space:normal;max-height:min(70vh,480px);overflow:hidden;
+}
+#visor-lupa.magnifier-view[hidden]{display:none!important;}
+body.contrast #visor-lupa.magnifier-view{background:#111;color:#fff;border-color:#ffe66b;}
+@media(max-width:600px){#visor-lupa.magnifier-view{font-size:24px;max-width:calc(100vw - 24px);}}
