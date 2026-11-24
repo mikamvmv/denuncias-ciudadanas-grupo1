@@ -14,14 +14,13 @@ import java.time.*;
 import java.io.IOException;
 @Service
 public class DenunciaService {
- public static final List<String> TIPOS=List.of("Robo","Hurto","Estafa","Daños materiales","Apropiación ilícita","Receptación","Extorsión","Amenazas","Agresiones","Lesiones","Violencia","Acoso","Violencia física","Violencia psicológica","Violencia económica","Violencia familiar","Fraude informático","Suplantación de identidad","Acceso ilícito","Estafa por internet","Accidente de tránsito","Conducción temeraria","Fuga tras accidente","Secuestro","Coacción","Trata de personas","Daño al ambiente","Perturbación de tranquilidad","Otros");
  public static final ZoneId ZONA=ZoneId.of("America/Lima");
- private final DenunciaRepository denuncias; private final EvidenciaRepository evidencias; private final JdbcTemplate jdbc; private final HistorialEstadoRepository historial;
- public DenunciaService(DenunciaRepository d,EvidenciaRepository e,HistorialEstadoRepository h,JdbcTemplate j){denuncias=d;evidencias=e;historial=h;jdbc=j;}
+ private final DenunciaRepository denuncias; private final EvidenciaRepository evidencias; private final JdbcTemplate jdbc; private final HistorialEstadoRepository historial; private final CatalogoDelitos catalogo;
+ public DenunciaService(DenunciaRepository d,EvidenciaRepository e,HistorialEstadoRepository h,JdbcTemplate j,CatalogoDelitos c){denuncias=d;evidencias=e;historial=h;jdbc=j;catalogo=c;}
  @Transactional(rollbackFor=Exception.class)
  public Denuncia registrar(DenunciaDTO f,List<MultipartFile> archivos,String[] identidad) throws IOException {
   var anterior=denuncias.findBySolicitud(f.solicitud); if(anterior.isPresent())return anterior.get();
-  if(!TIPOS.contains(f.tipo))throw new IllegalArgumentException("Seleccione un tipo de denuncia válido.");
+  catalogo.validar(f.categoria,f.tipo,f.subSubcategoria);
   if(f.fechaHecho.isAfter(LocalDateTime.now(ZONA)))throw new IllegalArgumentException("La fecha y hora del hecho no pueden ser futuras.");
   if("IDENTIFICADA".equals(f.modalidad)&&identidad==null)throw new IllegalArgumentException("Complete la identificación demostrativa antes de continuar.");
   if((f.latitud==null)!=(f.longitud==null))throw new IllegalArgumentException("Ingrese ambas coordenadas o deje ambas vacías.");
@@ -37,8 +36,8 @@ public class DenunciaService {
   }
   Denuncia d=new Denuncia();d.solicitud=f.solicitud;d.codigo=generarCodigo();
   d.modalidad=f.modalidad;if("IDENTIFICADA".equals(f.modalidad)){d.documento=identidad[0];d.nombre=identidad[1];}
-  d.tipo=f.tipo;d.anonimo="ANONIMA".equals(f.modalidad);
-  d.idSubcategoria=jdbc.queryForObject("SELECT id_subcategoria FROM subcategoria WHERE nombre_subcategoria=?",Long.class,f.tipo);
+  d.categoriaDelito=f.categoria;d.subSubcategoria=f.subSubcategoria==null||f.subSubcategoria.isBlank()?null:f.subSubcategoria;d.tipo=f.tipo;d.anonimo="ANONIMA".equals(f.modalidad);
+  d.idSubcategoria=jdbc.queryForObject("SELECT id_subcategoria FROM subcategoria WHERE id_subcategoria>=1000 AND nombre_subcategoria=?",Long.class,f.tipo);
   d.idUbicacion=insertar("INSERT INTO ubicacion (departamento, provincia, distrito, direccion_exacta, latitud, altitud) VALUES (?,?,?,?,?,?)",
       f.departamento,f.provincia,f.distrito,f.direccion,f.latitud,null);
   if("SI".equals(f.conVehiculo)){

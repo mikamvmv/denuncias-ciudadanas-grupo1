@@ -77,8 +77,32 @@ function dibujarFiltros(stats,total){
 }
 
 let paginaAvanzada=0,totalPaginasAvanzadas=0,solicitudAvanzada=0;
-api('/api/tipos').then(tipos=>{for(const t of tipos)$('buscar-tipo').add(new Option(t,t));})
- .catch(e=>{$('buscar-error').textContent=e.message;});
+let catalogoAdministrativo=[];
+function llenarFiltroBusqueda(id,opciones,etiqueta='Todos'){
+ const s=$(id);s.replaceChildren(new Option(etiqueta,''));
+ for(const x of opciones)s.add(new Option(x,x));
+}
+function actualizarSubBusqueda(){
+ const c=catalogoAdministrativo.find(x=>x.nombre===$('buscar-categoria').value);
+ llenarFiltroBusqueda('buscar-tipo',(c?.subcategorias||[]).map(s=>s.nombre),'Todas');
+ $('buscar-tipo').disabled=!c;actualizarSubSubBusqueda();
+}
+function actualizarSubSubBusqueda(){
+ const c=catalogoAdministrativo.find(x=>x.nombre===$('buscar-categoria').value);
+ const sub=c?.subcategorias.find(s=>s.nombre===$('buscar-tipo').value);
+ const detalles=sub?.subSubcategorias||[];
+ $('buscar-subsub-grupo').hidden=!detalles.length;
+ llenarFiltroBusqueda('buscar-subsub',detalles,'Todas');
+ $('buscar-subsub').disabled=!detalles.length;
+}
+$('buscar-categoria').addEventListener('change',()=>{actualizarSubBusqueda();cargarBusquedaAvanzada();});
+$('buscar-tipo').addEventListener('change',()=>{actualizarSubSubBusqueda();cargarBusquedaAvanzada();});
+$('buscar-subsub').addEventListener('change',()=>cargarBusquedaAvanzada());
+api('/api/catalogo-delitos').then(data=>{
+ catalogoAdministrativo=data.categorias||[];
+ llenarFiltroBusqueda('buscar-categoria',catalogoAdministrativo.map(c=>c.nombre),'Todas');
+ actualizarSubBusqueda();
+}).catch(e=>{$('buscar-error').textContent=e.message;});
 function celdaTexto(tr,texto){
  const td=document.createElement('td');td.textContent=texto==null?'—':String(texto);tr.append(td);return td;
 }
@@ -90,7 +114,7 @@ async function cargarBusquedaAvanzada(pagina=0){
  const num=++solicitudAvanzada;
  $('buscar-error').textContent='';$('buscar-estado-texto').textContent='Buscando denuncias…';
  const q=new URLSearchParams({codigo:$('buscar-codigo').value.trim(),dni:$('buscar-dni').value.trim(),
-  tipo:$('buscar-tipo').value,estado:$('buscar-estado').value,modalidad:$('buscar-modalidad').value,
+  tipo:$('buscar-tipo').value,categoria:$('buscar-categoria').value,subSubcategoria:$('buscar-subsub').value,estado:$('buscar-estado').value,modalidad:$('buscar-modalidad').value,
   departamento:$('buscar-departamento').value.trim(),distrito:$('buscar-distrito').value.trim(),pagina:String(pagina)});
  if($('buscar-desde').value)q.set('desde',$('buscar-desde').value);
  if($('buscar-hasta').value)q.set('hasta',$('buscar-hasta').value);
@@ -122,7 +146,7 @@ async function cargarBusquedaAvanzada(pagina=0){
  }
 }
 $('busqueda-avanzada').onsubmit=e=>{e.preventDefault();cargarBusquedaAvanzada(0);};
-$('buscar-limpiar').onclick=()=>{$('busqueda-avanzada').reset();cargarBusquedaAvanzada(0);};
+$('buscar-limpiar').onclick=()=>{$('busqueda-avanzada').reset();actualizarSubBusqueda();cargarBusquedaAvanzada(0);};
 $('buscar-previo').onclick=()=>{if(paginaAvanzada>0)cargarBusquedaAvanzada(paginaAvanzada-1);};
 $('buscar-siguiente').onclick=()=>{if(paginaAvanzada+1<totalPaginasAvanzadas)cargarBusquedaAvanzada(paginaAvanzada+1);};
 const dialogoDetalle=$('detalle-denuncia');
@@ -142,7 +166,7 @@ async function mostrarDetalleDenuncia(id){
   $('detalle-datos').replaceChildren();
   const datos=[
    ['Código de seguimiento',d.codigo],['Modalidad',d.modalidad==='ANONIMA'?'Anónima':'Identificada'],
-   ['Subcategoría',d.tipo],['Estado actual',d.estado],
+   ['Categoría',d.categoria||'Sin categoría (registro anterior)'],['Subcategoría',d.tipo],['Sub-subcategoría',d.subSubcategoria||'No corresponde'],['Estado actual',d.estado],
    ['Fecha del incidente',fechaTexto(d.fechaHecho)],['Fecha de registro',fechaTexto(d.fechaRegistro)],
    ['Departamento',d.departamento],['Provincia',d.provincia],['Distrito',d.distrito],
    ['Dirección o referencia',d.direccion],['Relato del incidente',d.descripcion],

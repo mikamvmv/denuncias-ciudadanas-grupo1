@@ -6,7 +6,7 @@
 <form id="busqueda-avanzada" class="row g-3">
 <div class="col-md-4"><label for="buscar-codigo">Código de denuncia</label><input id="buscar-codigo" class="form-control" maxlength="40" placeholder="Código o fragmento"></div>
 <div class="col-md-4"><label for="buscar-dni">DNI</label><input id="buscar-dni" class="form-control" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="8 dígitos"></div>
-<div class="col-md-4"><label for="buscar-tipo">Tipo de denuncia</label><select id="buscar-tipo" class="form-select"><option value="">Todos</option></select></div>
+<div class="col-md-4"><label for="buscar-categoria">Categoría</label><select id="buscar-categoria" class="form-select"><option value="">Todas</option></select></div><div class="col-md-4"><label for="buscar-tipo">Subcategoría</label><select id="buscar-tipo" class="form-select" disabled><option value="">Todas</option></select></div><div class="col-md-4" id="buscar-subsub-grupo" hidden><label for="buscar-subsub">Sub-subcategoría</label><select id="buscar-subsub" class="form-select" disabled><option value="">Todas</option></select></div>
 <div class="col-md-3"><label for="buscar-estado">Estado</label><select id="buscar-estado" class="form-select"><option value="">Todos</option><option>Pendiente</option><option>En revisión</option><option>Atendida</option></select></div>
 <div class="col-md-3"><label for="buscar-modalidad">Modalidad</label><select id="buscar-modalidad" class="form-select"><option value="">Todas</option><option value="ANONIMA">Anónima</option><option value="IDENTIFICADA">Identificada</option></select></div>
 <div class="col-md-3"><label for="buscar-departamento">Departamento</label><input id="buscar-departamento" class="form-control" placeholder="Ej.: Lima" maxlength="80"></div>
@@ -53,4 +53,4 @@
 <tbody id="historial-demo-filas"></tbody>
 </table></div></section>
 
-</main><script src="/js/common.js" defer></script><script src="/vendor/chart.umd.js" defer></script><script src="/js/gestion.js" defer></script></body></html>
+</main><script src="/js/common.js" defer></script><script src="/vendor/chart.umd.js" defer></script><script src="/js/gestion.js?v=delitos-3-niveles" defer></script></body></html>

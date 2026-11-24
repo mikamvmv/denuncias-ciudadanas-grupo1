@@ -1,0 +1,677 @@
+{
+  "categorias": [
+    {
+      "nombre": "DELITOS CONTRA LA VIDA, EL CUERPO Y LA SALUD",
+      "subcategorias": [
+        {
+          "nombre": "Homicidio",
+          "subSubcategorias": [
+            "Homicidio simple",
+            "Homicidio calificado (asesinato)",
+            "Parricidio",
+            "Infanticidio",
+            "Homicidio por emoción violenta",
+            "Homicidio piadoso (eutanasia)",
+            "Homicidio culposo (negligencia)",
+            "Feminicidio",
+            "Sicariato",
+            "Genocidio"
+          ]
+        },
+        {
+          "nombre": "Aborto",
+          "subSubcategorias": [
+            "Aborto consentido",
+            "Aborto no consentido",
+            "Aborto terapéutico",
+            "Aborto eugenésico",
+            "Aborto sentimental"
+          ]
+        },
+        {
+          "nombre": "Lesiones",
+          "subSubcategorias": [
+            "Lesiones leves",
+            "Lesiones graves",
+            "Lesiones graves por violencia familiar",
+            "Lesiones culposas",
+            "Lesiones con arma de fuego",
+            "Lesiones con arma blanca",
+            "Agresión con sustancias corrosivas"
+          ]
+        },
+        {
+          "nombre": "Exposición a peligro",
+          "subSubcategorias": [
+            "Exposición de persona a peligro de muerte",
+            "Abandono de persona en peligro",
+            "Omisión de socorro"
+          ]
+        },
+        {
+          "nombre": "Prácticas indebidas",
+          "subSubcategorias": [
+            "Manipulación genética",
+            "Clonación de seres humanos",
+            "Experimentación ilegal con personas"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA EL HONOR",
+      "subcategorias": [
+        {
+          "nombre": "Injuria",
+          "subSubcategorias": [
+            "Injuria directa",
+            "Injuria por medios digitales/redes sociales"
+          ]
+        },
+        {
+          "nombre": "Calumnia",
+          "subSubcategorias": [
+            "Calumnia directa",
+            "Calumnia por medios digitales"
+          ]
+        },
+        {
+          "nombre": "Difamación",
+          "subSubcategorias": [
+            "Difamación directa",
+            "Difamación por medios de comunicación",
+            "Difamación por redes sociales"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA LA FAMILIA",
+      "subcategorias": [
+        {
+          "nombre": "Violencia familiar",
+          "subSubcategorias": [
+            "Violencia física",
+            "Violencia psicológica",
+            "Violencia sexual",
+            "Violencia económica/patrimonial",
+            "Violencia contra niños, niñas y adolescentes",
+            "Violencia contra adultos mayores",
+            "Violencia contra persona con discapacidad"
+          ]
+        },
+        {
+          "nombre": "Matrimonios ilegales",
+          "subSubcategorias": [
+            "Bigamia",
+            "Matrimonio ilegal"
+          ]
+        },
+        {
+          "nombre": "Delitos contra el estado civil",
+          "subSubcategorias": [
+            "Suposición de embarazo",
+            "Alteración de filiación"
+          ]
+        },
+        {
+          "nombre": "Atentados contra la patria potestad",
+          "subSubcategorias": [
+            "Sustracción de menor",
+            "Inducción a la fuga de menor",
+            "Retención indebida de menor"
+          ]
+        },
+        {
+          "nombre": "Omisión de asistencia familiar",
+          "subSubcategorias": [
+            "Incumplimiento de pensión alimenticia",
+            "Abandono de hogar"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA LA LIBERTAD",
+      "subcategorias": [
+        {
+          "nombre": "Violación de la libertad personal",
+          "subSubcategorias": [
+            "Secuestro",
+            "Secuestro extorsivo",
+            "Detención ilegal",
+            "Coacción",
+            "Amenaza",
+            "Chantaje"
+          ]
+        },
+        {
+          "nombre": "Trata de personas",
+          "subSubcategorias": [
+            "Trata con fines de explotación sexual",
+            "Trata con fines de explotación laboral",
+            "Trata con fines de mendicidad",
+            "Trata con fines de extracción de órganos"
+          ]
+        },
+        {
+          "nombre": "Violación de la libertad sexual",
+          "subSubcategorias": [
+            "Violación sexual",
+            "Violación sexual de menor de edad",
+            "Violación sexual en estado de inconsciencia",
+            "Actos contra el pudor",
+            "Acoso sexual",
+            "Acoso sexual callejero",
+            "Explotación sexual",
+            "Pornografía infantil",
+            "Proxenetismo",
+            "Rufianismo"
+          ]
+        },
+        {
+          "nombre": "Violación de la libertad de tránsito",
+          "subSubcategorias": [
+            "Violación de domicilio",
+            "Violación de establecimiento",
+            "Allanamiento ilegal"
+          ]
+        },
+        {
+          "nombre": "Violación de la libertad de expresión",
+          "subSubcategorias": [
+            "Impedimento de reunión",
+            "Censura ilegal"
+          ]
+        },
+        {
+          "nombre": "Violación de la libertad de trabajo",
+          "subSubcategorias": [
+            "Trabajo forzoso",
+            "Esclavitud",
+            "Servidumbre"
+          ]
+        },
+        {
+          "nombre": "Violación de la libertad religiosa",
+          "subSubcategorias": [
+            "Impedimento de culto",
+            "Discriminación religiosa"
+          ]
+        },
+        {
+          "nombre": "Violación de la libertad de comunicación",
+          "subSubcategorias": [
+            "Interceptación telefónica ilegal",
+            "Violación de correspondencia",
+            "Interceptación de correo electrónico",
+            "Acceso ilegal a comunicaciones digitales"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA EL PATRIMONIO",
+      "subcategorias": [
+        {
+          "nombre": "Hurto",
+          "subSubcategorias": [
+            "Hurto simple",
+            "Hurto agravado",
+            "Hurto de vehículo",
+            "Hurto de celular",
+            "Hurto en vivienda",
+            "Hurto en establecimiento comercial",
+            "Hurto de cables/medidores (servicios públicos)"
+          ]
+        },
+        {
+          "nombre": "Robo",
+          "subSubcategorias": [
+            "Robo simple",
+            "Robo agravado",
+            "Robo con arma de fuego",
+            "Robo con arma blanca",
+            "Robo a transeúnte",
+            "Robo a vivienda",
+            "Robo a establecimiento comercial",
+            "Robo a entidad financiera",
+            "Robo de vehículo",
+            "Robo de celular",
+            "Robo en transporte público",
+            "Robo con violencia"
+          ]
+        },
+        {
+          "nombre": "Extorsión",
+          "subSubcategorias": [
+            "Extorsión simple",
+            "Extorsión agravada",
+            "Extorsión a comerciantes",
+            "Extorsión a transportistas",
+            "Extorsión telefónica",
+            "Extorsión por redes sociales"
+          ]
+        },
+        {
+          "nombre": "Usurpación",
+          "subSubcategorias": [
+            "Usurpación de terreno",
+            "Usurpación de inmueble",
+            "Usurpación de agua",
+            "Despojo",
+            "Invasión de propiedad"
+          ]
+        },
+        {
+          "nombre": "Apropiación ilícita",
+          "subSubcategorias": [
+            "Apropiación ilícita común",
+            "Apropiación de bien ajeno",
+            "Apropiación irregular de bienes"
+          ]
+        },
+        {
+          "nombre": "Estafa y otras defraudaciones",
+          "subSubcategorias": [
+            "Estafa simple",
+            "Estafa agravada",
+            "Estafa por medios digitales",
+            "Estafa telefónica",
+            "Estafa con tarjetas de crédito",
+            "Estafa piramidal",
+            "Fraude informático",
+            "Defraudación tributaria"
+          ]
+        },
+        {
+          "nombre": "Daño a la propiedad",
+          "subSubcategorias": [
+            "Daño simple",
+            "Daño agravado",
+            "Daño a bienes públicos",
+            "Daño a vehículo"
+          ]
+        },
+        {
+          "nombre": "Delitos informáticos patrimoniales",
+          "subSubcategorias": [
+            "Acceso no autorizado a sistemas",
+            "Interceptación de datos",
+            "Sabotaje informático",
+            "Suplantación de identidad digital",
+            "Phishing",
+            "Ransomware"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA LA FE PÚBLICA",
+      "subcategorias": [
+        {
+          "nombre": "Falsificación de documentos",
+          "subSubcategorias": [
+            "Falsificación de documento público",
+            "Falsificación de documento privado",
+            "Falsificación de DNI",
+            "Falsificación de pasaporte",
+            "Falsificación de licencia de conducir",
+            "Falsificación de títulos profesionales",
+            "Falsificación de placas vehiculares"
+          ]
+        },
+        {
+          "nombre": "Uso de documento falso",
+          "subSubcategorias": [
+            "Uso de documento público falso",
+            "Uso de documento privado falso"
+          ]
+        },
+        {
+          "nombre": "Falsificación de sellos y timbres",
+          "subSubcategorias": [
+            "Falsificación de sellos oficiales",
+            "Falsificación de timbres"
+          ]
+        },
+        {
+          "nombre": "Falsedad genérica",
+          "subSubcategorias": [
+            "Declaración falsa ante autoridad",
+            "Falsa denuncia",
+            "Simulación de delito"
+          ]
+        },
+        {
+          "nombre": "Falsificación de moneda",
+          "subSubcategorias": [
+            "Falsificación de moneda nacional",
+            "Falsificación de moneda extranjera",
+            "Alteración de moneda"
+          ]
+        },
+        {
+          "nombre": "Delitos contra la propiedad intelectual",
+          "subSubcategorias": [
+            "Piratería",
+            "Plagio",
+            "Falsificación de marcas",
+            "Uso indebido de patentes"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA LA SEGURIDAD PÚBLICA",
+      "subcategorias": [
+        {
+          "nombre": "Delitos de peligro común",
+          "subSubcategorias": [
+            "Incendio",
+            "Explosión",
+            "Tenencia de explosivos",
+            "Tenencia ilegal de armas",
+            "Uso ilegal de armas",
+            "Porte de armas sin licencia"
+          ]
+        },
+        {
+          "nombre": "Delitos contra la seguridad de los medios de transporte",
+          "subSubcategorias": [
+            "Atentado contra vehículo",
+            "Conducción en estado de ebriedad",
+            "Manejo temerario",
+            "Abandono de vehículo"
+          ]
+        },
+        {
+          "nombre": "Delitos contra la seguridad de los servicios públicos",
+          "subSubcategorias": [
+            "Interrupción de servicio público",
+            "Sabotaje de servicios públicos",
+            "Robo de cables/medidores"
+          ]
+        },
+        {
+          "nombre": "Delitos contra la salud pública",
+          "subSubcategorias": [
+            "Tráfico ilícito de drogas",
+            "Microcomercialización de drogas",
+            "Posesión de drogas",
+            "Comercialización de medicamentos falsificados",
+            "Venta de productos vencidos",
+            "Contaminación ambiental"
+          ]
+        },
+        {
+          "nombre": "Delitos contra la tranquilidad pública",
+          "subSubcategorias": [
+            "Terrorismo",
+            "Apología del terrorismo",
+            "Asociación ilícita para delinquir",
+            "Pandillaje pernicioso",
+            "Organización criminal",
+            "Banda criminal"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA LA ADMINISTRACIÓN PÚBLICA",
+      "subcategorias": [
+        {
+          "nombre": "Cohecho",
+          "subSubcategorias": [
+            "Cohecho pasivo propio",
+            "Cohecho pasivo impropio",
+            "Cohecho activo",
+            "Soborno"
+          ]
+        },
+        {
+          "nombre": "Peculado",
+          "subSubcategorias": [
+            "Peculado doloso",
+            "Peculado culposo",
+            "Malversación de fondos"
+          ]
+        },
+        {
+          "nombre": "Concusión y exacción",
+          "subSubcategorias": [
+            "Concusión",
+            "Exacción ilegal"
+          ]
+        },
+        {
+          "nombre": "Abuso de autoridad",
+          "subSubcategorias": [
+            "Abuso de autoridad",
+            "Abuso de poder",
+            "Detención arbitraria"
+          ]
+        },
+        {
+          "nombre": "Negligencia y omisión",
+          "subSubcategorias": [
+            "Omisión de funciones",
+            "Negligencia en funciones",
+            "Incumplimiento de deberes"
+          ]
+        },
+        {
+          "nombre": "Delitos contra la administración de justicia",
+          "subSubcategorias": [
+            "Prevaricato",
+            "Denegación de justicia",
+            "Obstrucción a la justicia",
+            "Encubrimiento"
+          ]
+        },
+        {
+          "nombre": "Otros",
+          "subSubcategorias": [
+            "Tráfico de influencias",
+            "Enriquecimiento ilícito",
+            "Usurpación de funciones",
+            "Nombramiento ilegal"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA EL ORDEN ECONÓMICO",
+      "subcategorias": [
+        {
+          "nombre": "Delitos aduaneros",
+          "subSubcategorias": [
+            "Contrabando",
+            "Defraudación de rentas aduaneras"
+          ]
+        },
+        {
+          "nombre": "Delitos tributarios",
+          "subSubcategorias": [
+            "Evasión tributaria",
+            "Defraudación tributaria"
+          ]
+        },
+        {
+          "nombre": "Delitos financieros",
+          "subSubcategorias": [
+            "Lavado de activos",
+            "Financiamiento del terrorismo",
+            "Usura",
+            "Fraude financiero"
+          ]
+        },
+        {
+          "nombre": "Delitos contra los consumidores",
+          "subSubcategorias": [
+            "Publicidad engañosa",
+            "Venta de productos adulterados",
+            "Especulación de precios"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA EL MEDIO AMBIENTE",
+      "subcategorias": [
+        {
+          "nombre": "Contaminación",
+          "subSubcategorias": [
+            "Contaminación del agua",
+            "Contaminación del aire",
+            "Contaminación del suelo",
+            "Contaminación por residuos sólidos",
+            "Contaminación por minería ilegal"
+          ]
+        },
+        {
+          "nombre": "Delitos contra la flora y fauna",
+          "subSubcategorias": [
+            "Tala ilegal",
+            "Tráfico de especies protegidas",
+            "Caza ilegal",
+            "Comercio ilegal de madera"
+          ]
+        },
+        {
+          "nombre": "Delitos contra los recursos naturales",
+          "subSubcategorias": [
+            "Minería ilegal",
+            "Extracción ilegal de recursos",
+            "Depredación de bosques"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA LA HUMANIDAD Y EL DERECHO INTERNACIONAL",
+      "subcategorias": [
+        {
+          "nombre": "Delitos contra la humanidad",
+          "subSubcategorias": [
+            "Genocidio",
+            "Lesa humanidad",
+            "Crímenes de guerra",
+            "Tortura",
+            "Desaparición forzada"
+          ]
+        },
+        {
+          "nombre": "Discriminación",
+          "subSubcategorias": [
+            "Discriminación racial",
+            "Discriminación por género",
+            "Discriminación por orientación sexual",
+            "Discriminación por discapacidad",
+            "Discriminación religiosa",
+            "Discriminación étnica"
+          ]
+        },
+        {
+          "nombre": "Delitos contra el derecho internacional",
+          "subSubcategorias": [
+            "Piratería marítima",
+            "Terrorismo internacional"
+          ]
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS ELECTORALES",
+      "subcategorias": [
+        {
+          "nombre": "Fraude electoral",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Coacción al elector",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Compra de votos",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Alteración de actas electorales",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Suplantación de identidad electoral",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Propaganda ilegal",
+          "subSubcategorias": []
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS MILITARES Y POLICIALES",
+      "subcategorias": [
+        {
+          "nombre": "Deserción",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Ins subordinación",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Abuso de autoridad militar",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Delitos en acto de servicio",
+          "subSubcategorias": []
+        }
+      ]
+    },
+    {
+      "nombre": "DELITOS CONTRA LA ADMINISTRACIÓN DE JUSTICIA (complemento)",
+      "subcategorias": [
+        {
+          "nombre": "Falso testimonio",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Obstrucción de investigación",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Encubrimiento personal",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Encubrimiento real",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Omisión de denuncia",
+          "subSubcategorias": []
+        }
+      ]
+    },
+    {
+      "nombre": "OTROS / NO CLASIFICADOS",
+      "subcategorias": [
+        {
+          "nombre": "Otro delito no especificado",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Delito en investigación (por clasificar)",
+          "subSubcategorias": []
+        },
+        {
+          "nombre": "Hecho no constitutivo de delito (para derivar a otra vía)",
+          "subSubcategorias": []
+        }
+      ]
+    }
+  ]
+}

@@ -27,8 +27,16 @@ public class DatosDemo implements CommandLineRunner {
         if(denuncias.count()>0) return;
         // Casos representativos inventados para comprobar filtros y estadísticas.
         // No corresponden a sucesos denunciados ni a ciudadanos reales.
-        String[] tipos={"Hurto","Estafa por internet","Robo","Daños materiales","Amenazas",
-                "Fraude informático","Accidente de tránsito","Acoso","Suplantación de identidad","Extorsión"};
+        String[] tipos={"Hurto","Estafa y otras defraudaciones","Robo","Daño a la propiedad","Violación de la libertad personal",
+                "Delitos informáticos patrimoniales","Delitos contra la seguridad de los medios de transporte","Violación de la libertad sexual","Delitos informáticos patrimoniales","Extorsión"};
+        String[] categorias={
+          "DELITOS CONTRA EL PATRIMONIO","DELITOS CONTRA EL PATRIMONIO","DELITOS CONTRA EL PATRIMONIO","DELITOS CONTRA EL PATRIMONIO",
+          "DELITOS CONTRA LA LIBERTAD","DELITOS CONTRA EL PATRIMONIO","DELITOS CONTRA LA SEGURIDAD PÚBLICA",
+          "DELITOS CONTRA LA LIBERTAD","DELITOS CONTRA EL PATRIMONIO","DELITOS CONTRA EL PATRIMONIO"
+        };
+        String[] detalles={"Hurto de celular","Estafa por medios digitales","Robo a transeúnte","Daño a vehículo",
+          "Amenaza","Fraude informático","Manejo temerario","Acoso sexual",
+          "Suplantación de identidad digital","Extorsión por redes sociales"};
         String[] estados={"Atendida","Atendida","En revisión","Atendida","Pendiente",
                 "Atendida","En revisión","Pendiente","En revisión","Pendiente"};
         String[] distritos={"Miraflores","Chorrillos","Santiago de Surco","San Borja","Los Olivos",
@@ -63,8 +71,8 @@ public class DatosDemo implements CommandLineRunner {
             Denuncia d=new Denuncia(); d.codigo=codigos[i];d.solicitud=UUID.randomUUID().toString();
             d.modalidad=(i==3 || i==8)?"IDENTIFICADA":"ANONIMA";
             if("IDENTIFICADA".equals(d.modalidad)){d.documento="9999000"+(i+1);d.nombre="Persona de prueba "+(i+1);}
-            d.tipo=tipos[i]; d.estado=estados[i];d.simulado=true;d.anonimo="ANONIMA".equals(d.modalidad);
-            d.idSubcategoria=jdbc.queryForObject("SELECT id_subcategoria FROM subcategoria WHERE nombre_subcategoria=?",Long.class,d.tipo);
+            d.tipo=tipos[i];d.categoriaDelito=categorias[i];d.subSubcategoria=detalles[i]; d.estado=estados[i];d.simulado=true;d.anonimo="ANONIMA".equals(d.modalidad);
+            d.idSubcategoria=jdbc.queryForObject("SELECT id_subcategoria FROM subcategoria WHERE id_subcategoria>=1000 AND nombre_subcategoria=?",Long.class,d.tipo);
             if(!d.anonimo) d.idCiudadano=insertar("INSERT INTO ciudadano (nombres,apellidos,dni,correo_electronico) VALUES (?,?,?,?)",
                 "Persona", "de prueba "+(i+1), d.documento, "prueba"+(i+1)+"@example.invalid");
             d.idUbicacion=insertar("INSERT INTO ubicacion (departamento,provincia,distrito,direccion_exacta) VALUES (?,?,?,?)",

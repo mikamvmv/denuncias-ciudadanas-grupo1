@@ -8,7 +8,9 @@ public class Denuncia {
 @Column(nullable=false,length=20) public String modalidad;
 @Column(length=12) public String documento;
 @Column(length=120) public String nombre;
-@Column(nullable=false,length=60) public String tipo;
+@Column(nullable=false,length=120) public String tipo;
+@Column(name="categoria_delito",length=180) public String categoriaDelito;
+@Column(name="sub_subcategoria",length=180) public String subSubcategoria;
 @Column(name="fecha_hecho",nullable=false) public java.time.LocalDateTime fechaHecho;
 @Column(name="fecha_registro",nullable=false) public java.time.LocalDateTime fechaRegistro;
  @Column(name="fecha_atencion") public java.time.LocalDateTime fechaAtencion;
