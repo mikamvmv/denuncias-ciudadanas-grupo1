@@ -22,7 +22,7 @@ public class AdministracionService {
         return denuncias.findTop30ByOrderByFechaRegistroDesc().stream().map(d -> {
             Map<String,Object> fila=new LinkedHashMap<>();
             fila.put("id",d.id);fila.put("codigo",d.codigo);fila.put("modalidad",d.modalidad);
-            fila.put("tipo",d.tipo);fila.put("estado",d.estado);fila.put("fechaRegistro",d.fechaRegistro);
+            fila.put("tipo",d.tipo);fila.put("categoria",d.categoriaDelito);fila.put("subSubcategoria",d.subSubcategoria);fila.put("estado",d.estado);fila.put("fechaRegistro",d.fechaRegistro);
             // No se envían nombres, DNI, correo, relato, ubicación ni archivos al dashboard.
             return fila;
         }).toList();
@@ -46,7 +46,7 @@ public class AdministracionService {
     /** Filtros combinables; los resultados son resumidos y accesibles solo para ADMIN. */
     @Transactional(readOnly=true)
     public Map<String,Object> buscar(String codigo,String dni,String tipo,String estado,String modalidad,
-              String departamento,String distrito,java.time.LocalDate desde,java.time.LocalDate hasta,int pagina) {
+              String departamento,String distrito,java.time.LocalDate desde,java.time.LocalDate hasta,int pagina,String categoria,String subSubcategoria) {
         if (pagina<0 || pagina>10000) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Página inválida.");
         if(!dni.isBlank()&&!dni.matches("[0-9]{8}"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"El DNI de prueba debe tener ocho dígitos.");
@@ -57,6 +57,8 @@ public class AdministracionService {
             if(!codigo.isBlank()) filtros.add(cb.like(cb.upper(root.get("codigo")),"%"+codigo.trim().toUpperCase(java.util.Locale.ROOT)+"%"));
             if(!dni.isBlank()) filtros.add(cb.equal(root.get("documento"),dni));
             if(!tipo.isBlank()) filtros.add(cb.equal(root.get("tipo"),tipo));
+            if(!categoria.isBlank()) filtros.add(cb.equal(root.get("categoriaDelito"),categoria));
+            if(!subSubcategoria.isBlank()) filtros.add(cb.equal(root.get("subSubcategoria"),subSubcategoria));
             if(!estado.isBlank()) filtros.add(cb.equal(root.get("estado"),estado));
             if(!modalidad.isBlank()) filtros.add(cb.equal(root.get("modalidad"),modalidad));
             if(!departamento.isBlank()) filtros.add(cb.equal(cb.lower(root.get("departamento")),departamento.trim().toLowerCase(java.util.Locale.ROOT)));
@@ -70,7 +72,7 @@ public class AdministracionService {
         var filas=page.getContent().stream().map(d->{
             Map<String,Object> fila=new LinkedHashMap<>();
             fila.put("id",d.id); fila.put("codigo",d.codigo);
-            fila.put("fechaRegistro",d.fechaRegistro); fila.put("tipo",d.tipo);
+            fila.put("fechaRegistro",d.fechaRegistro); fila.put("tipo",d.tipo);fila.put("categoria",d.categoriaDelito);fila.put("subSubcategoria",d.subSubcategoria);
             fila.put("modalidad",d.modalidad); fila.put("estado",d.estado);
             fila.put("departamento",d.departamento); fila.put("distrito",d.distrito);
             return fila;
@@ -100,7 +102,7 @@ public class AdministracionService {
         Denuncia d=denuncias.findById(id).orElseThrow(()->
             new ResponseStatusException(HttpStatus.NOT_FOUND,"Denuncia no encontrada."));
         Map<String,Object> res=new LinkedHashMap<>();
-        res.put("codigo",d.codigo);res.put("tipo",d.tipo);res.put("modalidad",d.modalidad);
+        res.put("codigo",d.codigo);res.put("tipo",d.tipo);res.put("categoria",d.categoriaDelito);res.put("subSubcategoria",d.subSubcategoria);res.put("modalidad",d.modalidad);
         res.put("estado",d.estado);res.put("fechaRegistro",d.fechaRegistro);res.put("fechaHecho",d.fechaHecho);
         res.put("departamento",d.departamento);res.put("provincia",d.provincia);
         res.put("distrito",d.distrito);res.put("direccion",d.direccion);

@@ -19,11 +19,13 @@ import java.util.*;
 public class ApiController {
  private final DenunciaService service;
  private final DashboardService dashboard;
+ private final CatalogoDelitos catalogo;
  private final AdministracionService admin;
  private final JdbcTemplate jdbc;
- public ApiController(DenunciaService s,DashboardService d,AdministracionService a,JdbcTemplate jdbc){service=s;dashboard=d;admin=a;this.jdbc=jdbc;}
+ public ApiController(DenunciaService s,DashboardService d,AdministracionService a,JdbcTemplate jdbc,CatalogoDelitos c){service=s;dashboard=d;admin=a;this.jdbc=jdbc;catalogo=c;}
 
- @GetMapping("/tipos") public List<String> tipos(){return DenunciaService.TIPOS;}
+ @GetMapping("/tipos") public List<String> tipos(){return catalogo.tipos();}
+ @GetMapping("/catalogo-delitos") public com.fasterxml.jackson.databind.JsonNode catalogoDelitos(){return catalogo.arbol();}
  @PostMapping(value="/denuncias",consumes="multipart/form-data") @ResponseStatus(HttpStatus.CREATED)
  public Map<String,Object> registrar(@Valid @RequestPart("datos") DenunciaDTO datos,@RequestPart(value="archivos",required=false)List<MultipartFile> archivos,HttpSession session)throws IOException{
   var d=service.registrar(datos,archivos==null?List.of():archivos,(String[])session.getAttribute("identidad"));
@@ -37,16 +39,17 @@ public class ApiController {
   if(comprobante==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"No hay un registro confirmado en esta sesión.");
   return comprobante;
  }
- @GetMapping("/dashboard") public Map<String,Object> dashboard(@RequestParam LocalDate desde,@RequestParam LocalDate hasta,@RequestParam(defaultValue="")String tipo,@RequestParam(defaultValue="")String departamento,@RequestParam(defaultValue="")String provincia,@RequestParam(defaultValue="")String distrito){return dashboard.resumen(desde,hasta,tipo,departamento,provincia,distrito);}
+ @GetMapping("/dashboard") public Map<String,Object> dashboard(@RequestParam LocalDate desde,@RequestParam LocalDate hasta,@RequestParam(defaultValue="")String tipo,@RequestParam(defaultValue="")String departamento,@RequestParam(defaultValue="")String provincia,@RequestParam(defaultValue="")String distrito,@RequestParam(defaultValue="")String categoria,@RequestParam(defaultValue="")String subSubcategoria){return dashboard.resumen(desde,hasta,tipo,departamento,provincia,distrito,categoria,subSubcategoria);}
  @GetMapping("/admin/denuncias") public List<Map<String,Object>> ultimas(){return admin.ultimas();}
  @GetMapping("/admin/buscar")
  public Map<String,Object> buscar(@RequestParam(defaultValue="") String codigo,
    @RequestParam(defaultValue="") String dni,@RequestParam(defaultValue="") String tipo,
    @RequestParam(defaultValue="") String estado,@RequestParam(defaultValue="") String modalidad,
+   @RequestParam(defaultValue="") String categoria,@RequestParam(defaultValue="") String subSubcategoria,
    @RequestParam(defaultValue="") String departamento,@RequestParam(defaultValue="") String distrito,
    @RequestParam(required=false) LocalDate desde,@RequestParam(required=false) LocalDate hasta,
    @RequestParam(defaultValue="0") int pagina){
-   return admin.buscar(codigo,dni,tipo,estado,modalidad,departamento,distrito,desde,hasta,pagina);
+   return admin.buscar(codigo,dni,tipo,estado,modalidad,departamento,distrito,desde,hasta,pagina,categoria,subSubcategoria);
  }
  @GetMapping("/admin/denuncias/{id}/detalle")
  public Map<String,Object> detalle(@PathVariable Long id){return admin.detalle(id);}

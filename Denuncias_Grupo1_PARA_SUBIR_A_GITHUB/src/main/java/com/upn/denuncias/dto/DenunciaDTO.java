@@ -4,7 +4,9 @@ import java.time.LocalDateTime;
 public class DenunciaDTO {
  @NotBlank @Pattern(regexp="[a-f0-9-]{36}") public String solicitud;
  @NotBlank @Pattern(regexp="ANONIMA|IDENTIFICADA") public String modalidad;
- @NotBlank public String tipo;
+ @NotBlank @Size(max=180) public String categoria;
+ @NotBlank @Size(max=120) public String tipo;
+ @Size(max=180) public String subSubcategoria;
  @NotNull public LocalDateTime fechaHecho;
  @NotBlank @Size(max=80) public String departamento;
  @NotBlank @Size(max=80) public String provincia;
