@@ -174,7 +174,7 @@ async function mostrarDetalleDenuncia(id){
   ];
   if(d.latitud!=null&&d.longitud!=null)datos.push(['Coordenadas',d.latitud+', '+d.longitud]);
   if(d.modalidad==='IDENTIFICADA'){
-    datos.push(['Nombre del denunciante',d.nombre],['DNI de prueba',d.dni],['Correo',d.correo]);
+    datos.push(['Nombre del denunciante',d.nombre],['Género',d.genero],['Edad',d.edad==null?'No indicada':d.edad+' años'],['DNI de prueba',d.dni],['Correo',d.correo]);
   }
   for(const [k,v]of datos)filaDetalle(k,v);
   for(const h of d.historial){

@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS denuncia (
  estado VARCHAR(50) NOT NULL, fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  -- Columnas adicionales necesarias para el flujo ya diseñado y sus indicadores:
  solicitud VARCHAR(36) NOT NULL UNIQUE, modalidad VARCHAR(20) NOT NULL,
- documento VARCHAR(12), nombre VARCHAR(120), tipo VARCHAR(120) NOT NULL,
+ documento VARCHAR(12), nombre VARCHAR(120), genero VARCHAR(35), edad INT, tipo VARCHAR(120) NOT NULL,
  categoria_delito VARCHAR(180), sub_subcategoria VARCHAR(180),
  fecha_atencion DATETIME, departamento VARCHAR(80) NOT NULL,
  provincia VARCHAR(80) NOT NULL, distrito VARCHAR(80) NOT NULL,

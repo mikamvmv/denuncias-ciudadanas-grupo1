@@ -44,6 +44,17 @@ class FlujoTest {
   servicio.registrar(ancash,List.of(),null);
   assertEquals(1,dashboard.resumen(desde,hasta,"","ANCASH","HUARAZ","HUARAZ").get("total"));
  }
+ @Test void generoYEdadSeGuardanEnDenunciaIdentificada() throws Exception {
+  String token=identidades.nuevo();
+  var perfil=identidades.confirmar(token,"Ana María","Rosas Martinez","","77277468","Femenino",25);
+  assertEquals("Femenino",perfil.genero());
+  assertEquals(25,perfil.edad());
+  var datos=datos();datos.modalidad="IDENTIFICADA";
+  var denuncia=servicio.registrar(datos,List.of(),new String[]{perfil.numero(),perfil.nombre(),perfil.correo(),perfil.genero(),String.valueOf(perfil.edad())});
+  assertEquals("Femenino",denuncia.genero);
+  assertEquals(25,denuncia.edad);
+  identidades.eliminar(token);
+ }
  @Test void reutilizarDniDemoNoImpideNuevosNombres() {
   String dni="77277468";
   String primerToken=identidades.nuevo();

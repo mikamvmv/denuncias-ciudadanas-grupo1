@@ -46,7 +46,7 @@ if(document.getElementById('confirmar-identidad-demo')){
    e.preventDefault();
    const boton=form.querySelector('button');boton.disabled=true;
    try{
-     const respuesta=await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim(),identificador:document.getElementById('dni-demo').value.trim(),correo:document.getElementById('correo-demo').value.trim()})});
+     const respuesta=await api('/api/identidad-demo/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,nombre:document.getElementById('nombre-demo').value.trim(),apellido:document.getElementById('apellido-demo').value.trim(),identificador:document.getElementById('dni-demo').value.trim(),genero:document.getElementById('genero-demo').value,edad:document.getElementById('edad-demo').value,correo:document.getElementById('correo-demo').value.trim()})});
      // El teléfono solo confirma: los pasos de denuncia se abren en la PC que generó el QR.
      form.hidden=true;
      const aviso=document.getElementById('verificacion-demo-intro');

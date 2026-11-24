@@ -111,6 +111,8 @@ public class AdministracionService {
         if(!d.anonimo){
             res.put("nombre",d.nombre==null?"":d.nombre);
             res.put("dni",d.documento==null?"":d.documento);
+            res.put("genero",d.genero==null?"":d.genero);
+            res.put("edad",d.edad);
             res.put("correo",d.correo==null?"":d.correo);
         }
         var cambios=historial.findByDenunciaIdOrderByFechaCambioAsc(id).stream().map(h->

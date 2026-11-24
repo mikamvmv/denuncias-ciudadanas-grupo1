@@ -8,6 +8,8 @@ public class Denuncia {
 @Column(nullable=false,length=20) public String modalidad;
 @Column(length=12) public String documento;
 @Column(length=120) public String nombre;
+@Column(length=35) public String genero;
+public Integer edad;
 @Column(nullable=false,length=120) public String tipo;
 @Column(name="categoria_delito",length=180) public String categoriaDelito;
 @Column(name="sub_subcategoria",length=180) public String subSubcategoria;

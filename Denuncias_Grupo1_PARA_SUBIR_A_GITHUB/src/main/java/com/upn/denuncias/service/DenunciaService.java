@@ -35,7 +35,13 @@ public class DenunciaService {
    contenidos.add(bytes);tipos.add(tipo);
   }
   Denuncia d=new Denuncia();d.solicitud=f.solicitud;d.codigo=generarCodigo();
-  d.modalidad=f.modalidad;if("IDENTIFICADA".equals(f.modalidad)){d.documento=identidad[0];d.nombre=identidad[1];}
+  d.modalidad=f.modalidad;if("IDENTIFICADA".equals(f.modalidad)){
+    d.documento=identidad[0];d.nombre=identidad[1];
+    if(identidad.length>4){
+      d.genero=identidad[3];
+      d.edad=Integer.parseInt(identidad[4]);
+    }
+  }
   d.categoriaDelito=f.categoria;d.subSubcategoria=f.subSubcategoria==null||f.subSubcategoria.isBlank()?null:f.subSubcategoria;d.tipo=f.tipo;d.anonimo="ANONIMA".equals(f.modalidad);
   d.idSubcategoria=jdbc.queryForObject("SELECT id_subcategoria FROM subcategoria WHERE id_subcategoria>=1000 AND nombre_subcategoria=?",Long.class,f.tipo);
   d.idUbicacion=insertar("INSERT INTO ubicacion (departamento, provincia, distrito, direccion_exacta, latitud, altitud) VALUES (?,?,?,?,?,?)",
