@@ -16,6 +16,18 @@
 <input id="nombre-demo" name="nombre" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Ana María">
 <label for="apellido-demo">Apellidos *</label>
 <input id="apellido-demo" name="apellido" class="form-control" required minlength="2" maxlength="40" autocomplete="off" placeholder="Ej. Rosas Martinez">
+<label for="genero-demo">Género *</label>
+<select id="genero-demo" name="genero" class="form-select" required>
+<option value="">Selecciona tu género</option>
+<option value="Femenino">Femenino</option>
+<option value="Masculino">Masculino</option>
+<option value="No binario">No binario</option>
+<option value="Otro">Otro</option>
+<option value="Prefiero no decirlo">Prefiero no decirlo</option>
+</select>
+<label for="edad-demo">Edad *</label>
+<input id="edad-demo" name="edad" type="number" min="1" max="120" step="1" inputmode="numeric" class="form-control" placeholder="Ej. 25" required aria-describedby="edad-demo-ayuda">
+<p class="small" id="edad-demo-ayuda">Escribe tu edad en años, usando únicamente números.</p>
 <label for="dni-demo">DNI *</label>
 <input id="dni-demo" name="identificador" class="form-control" type="text" inputmode="numeric" minlength="8" maxlength="8" pattern="[0-9]{8}" placeholder="Ej. 77277468" autocomplete="off" required aria-describedby="dni-ayuda">
 <p class="small" id="dni-ayuda">Esta es una demostración, el número de DNI ingresado no se verifica con RENIEC</p><label for="correo-demo">Correo electrónico (opcional)</label><input id="correo-demo" name="correo" type="email" class="form-control" maxlength="150" autocomplete="off" placeholder="ejemplo@gmail.com">
@@ -30,5 +42,5 @@
 <p class="small">Después de confirmar puedes continuar desde este dispositivo o desde la computadora donde apareció el QR.</p>
 </section></main>
 <div th:replace="~{fragmentos/base :: apoyo}"></div>
-<script src="/js/identidad-demo.js?v=correo-normal" defer></script>
+<script src="/js/identidad-demo.js?v=genero-edad-1" defer></script>
 </body></html>

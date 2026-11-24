@@ -60,7 +60,7 @@ public class IdentidadDemoController {
         if ("CONFIRMADO".equals(estado)) {
             var perfil = retos.consumirPerfil(token);
             if (perfil == null) return Map.of("estado","INVALIDO");
-            session.setAttribute("identidad",new String[]{perfil.numero(),perfil.nombre(),perfil.correo()});
+            session.setAttribute("identidad",new String[]{perfil.numero(),perfil.nombre(),perfil.correo(),perfil.genero(),String.valueOf(perfil.edad())});
             session.removeAttribute("retoIdentidad");
             return Map.of("estado","CONFIRMADO","nombre",perfil.nombre(),"identificador",perfil.numero());
         }
@@ -71,7 +71,7 @@ public class IdentidadDemoController {
     public Map<String,String> perfil(HttpSession session) {
         String[] identidad=(String[])session.getAttribute("identidad");
         if(identidad == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Completa la identificación de prueba.");
-        return Map.of("nombre",identidad[1],"documento",identidad[0],"correo",identidad.length>2?identidad[2]:"");
+        return Map.of("nombre",identidad[1],"documento",identidad[0],"correo",identidad.length>2?identidad[2]:"","genero",identidad.length>3?identidad[3]:"","edad",identidad.length>4?identidad[4]:"");
     }
 
     @PostMapping("/confirmar")
@@ -85,9 +85,18 @@ public class IdentidadDemoController {
         String correo=java.util.Objects.toString(datos.get("correo"),"").trim().toLowerCase(java.util.Locale.ROOT);
         if (correo.length()>150 || (!correo.isBlank() && !correo.matches("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$")))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Introduce un correo válido o deja el campo vacío.");
+        String genero=java.util.Objects.toString(datos.get("genero"),"").trim();
+        if (!java.util.Set.of("Femenino","Masculino","No binario","Otro","Prefiero no decirlo").contains(genero))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Selecciona un género válido.");
+        String edadTexto=java.util.Objects.toString(datos.get("edad"),"").trim();
+        if (!edadTexto.matches("[0-9]{1,3}"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Escribe tu edad usando solo números.");
+        int edad=Integer.parseInt(edadTexto);
+        if (edad<1 || edad>120)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"La edad debe estar entre 1 y 120 años.");
         String numero=java.util.Objects.toString(datos.get("identificador"),"").trim();
-        var perfil=retos.confirmar(datos.get("token"),nombre,apellido,correo,numero);
-        session.setAttribute("identidad",new String[]{perfil.numero(),perfil.nombre(),perfil.correo()});
+        var perfil=retos.confirmar(datos.get("token"),nombre,apellido,correo,numero,genero,edad);
+        session.setAttribute("identidad",new String[]{perfil.numero(),perfil.nombre(),perfil.correo(),perfil.genero(),String.valueOf(perfil.edad())});
         return Map.of("estado","CONFIRMADO","nombre",perfil.nombre(),"identificador",perfil.numero());
     }
 }

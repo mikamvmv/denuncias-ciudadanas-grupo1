@@ -15,7 +15,7 @@ public class IdentidadDemoService {
     private final SecureRandom aleatorio = new SecureRandom();
     private final Map<String, Reto> retos = new ConcurrentHashMap<>();
 
-    public record Perfil(String numero, String nombre, String correo) {}
+    public record Perfil(String numero, String nombre, String correo, String genero, int edad) {}
     private static class Reto {
         final Instant vence = Instant.now().plusSeconds(VIGENCIA_SEGUNDOS);
         volatile Perfil perfil;
@@ -42,6 +42,10 @@ public class IdentidadDemoService {
      * No se compara ni bloquea por un número usado en pruebas anteriores.
      */
     public Perfil confirmar(String token, String nombres, String apellidos, String correo, String numero) {
+        return confirmar(token,nombres,apellidos,correo,numero,"Prefiero no decirlo",18);
+    }
+
+    public Perfil confirmar(String token, String nombres, String apellidos, String correo, String numero, String genero, int edad) {
         Reto reto = token == null ? null : retos.get(token);
         if (reto == null || !Instant.now().isBefore(reto.vence))
             throw new IllegalArgumentException("El QR ya caducó o no es válido.");
@@ -50,7 +54,7 @@ public class IdentidadDemoService {
         synchronized (reto) {
             if (reto.perfil != null)
                 throw new IllegalArgumentException("Este QR ya fue confirmado.");
-            reto.perfil = new Perfil(numero,nombres+" "+apellidos,correo);
+            reto.perfil = new Perfil(numero,nombres+" "+apellidos,correo,genero,edad);
             return reto.perfil;
         }
     }
