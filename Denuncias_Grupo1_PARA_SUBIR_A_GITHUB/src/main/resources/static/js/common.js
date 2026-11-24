@@ -14,7 +14,7 @@ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')===locat
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$ (b.dataset.close).close()));
 $('abrir-accesibilidad').onclick=()=>$('accesibilidad').showModal();
 let ampliado=localStorage.getItem('ampliado')==='true',contraste=localStorage.getItem('contraste')==='true',atajos=false,narrando=false,ultimoCampo=null;
-function apariencia(){document.body.classList.toggle('large-text',ampliado);document.body.classList.toggle('contrast',contraste);$('lupa').textContent=ampliado?'Activado':'Abrir';$('lupa').setAttribute('aria-pressed',ampliado);$('contraste').textContent=contraste?'Activado':'Abrir';$('contraste').setAttribute('aria-pressed',contraste);}
+function apariencia(){document.body.classList.toggle('large-text',ampliado);document.body.classList.toggle('contrast',contraste);$('contraste').textContent=contraste?'Activado':'Abrir';$('contraste').setAttribute('aria-pressed',contraste);}
 apariencia();$('contraste').onclick=()=>{contraste=!contraste;localStorage.setItem('contraste',contraste);apariencia();};
 $('narrador').onclick=()=>{narrando=!narrando;$('narrador').textContent=narrando?'Activado':'Desactivado';$('narrador').setAttribute('aria-pressed',narrando);if(narrando)hablar($('contenido').innerText);else if('speechSynthesis'in window)speechSynthesis.cancel();};
 $('pausar').onclick=()=>window.speechSynthesis?.pause();$('reanudar').onclick=()=>window.speechSynthesis?.resume();$('detener').onclick=()=>{window.speechSynthesis?.cancel();narrando=false;$('narrador').textContent='Desactivado';$('narrador').setAttribute('aria-pressed','false');};
@@ -26,7 +26,7 @@ for(const tecla of [...'1234567890qwertyuiopasdfghjklñzxcvbnm', '@','.','-', 'E
 $('voz').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('aviso-acceso').textContent='El dictado no está disponible en este navegador. Use el teclado en pantalla.';return;}if(!ultimoCampo){$('aviso-acceso').textContent='Primero seleccione el campo de texto donde desea dictar.';return;}const r=new R();r.lang='es-PE';r.onresult=e=>{ultimoCampo.value+=' '+e.results[0][0].transcript;ultimoCampo.dispatchEvent(new Event('input',{bubbles:true}));};r.onerror=()=>{$('aviso-acceso').textContent='No se pudo activar el micrófono. Revise el permiso del navegador.';};r.onend=()=>{$('voz').textContent='Activar dictado';};r.start();$('voz').textContent='Escuchando…';};
 
 // Funciones del nuevo informe: A+/A-, lectura fácil y lupa flotante que sigue al puntero.
-let escala=Number(localStorage.getItem('escalaTexto')||1),facil=localStorage.getItem('lecturaFacil')==='true',lupaFlotante=false;
+let escala=Number(localStorage.getItem('escalaTexto')||1),facil=localStorage.getItem('lecturaFacil')==='true',lupaFlotante=localStorage.getItem('lupaFlotante')==='true';
 function actualizarEscala(){document.documentElement.style.fontSize=(16*escala)+'px';localStorage.setItem('escalaTexto',escala);}
 actualizarEscala();$('texto-mas').onclick=()=>{escala=Math.min(1.5,+(escala+.1).toFixed(1));actualizarEscala();};$('texto-menos').onclick=()=>{escala=Math.max(.9,+(escala-.1).toFixed(1));actualizarEscala();};
 // Traducciones y explicaciones para que el sistema use palabras cotidianas.
@@ -179,27 +179,95 @@ const observarAyudas=new MutationObserver(cambios=>{
  if(cambios.some(c=>[...c.addedNodes].some(n=>n.nodeType===Node.ELEMENT_NODE&&!n.classList.contains('simple-tip'))))mostrarAyudasSimplificadas();
 });
 observarAyudas.observe(document.body,{childList:true,subtree:true});
+// Lupa accesible: muestra el texto señalado, sin cambiar el zoom de toda la página.
 const lupaActual=$('lupa');
 const ventanaLupa=document.createElement('div');
-ventanaLupa.className='magnifier-view';ventanaLupa.hidden=true;
-ventanaLupa.setAttribute('role','status');ventanaLupa.setAttribute('aria-live','off');
-document.body.append(ventanaLupa);
-lupaActual.textContent='Desactivado';
-lupaActual.onclick=()=>{
- lupaFlotante=!lupaFlotante;ventanaLupa.hidden=true;
+ventanaLupa.id='visor-lupa';
+ventanaLupa.className='magnifier-view';
+ventanaLupa.hidden=true;
+ventanaLupa.setAttribute('role','status');
+ventanaLupa.setAttribute('aria-live','off');
+ventanaLupa.setAttribute('aria-label','Texto ampliado');
+document.body.appendChild(ventanaLupa);
+
+function ocultarLupa(){ventanaLupa.hidden=true;ventanaLupa.textContent='';}
+function actualizarEstadoLupa(){
  lupaActual.textContent=lupaFlotante?'Activado':'Desactivado';
  lupaActual.setAttribute('aria-pressed',String(lupaFlotante));
-};
-function ampliarTexto(el,x,y){
- if(!lupaFlotante||!el||el.closest('#accesibilidad,#teclado')){ventanaLupa.hidden=true;return;}
- const origen=el.closest('p,label,button,a,th,td,li,h1,h2,h3,span,strong,summary,input,select,textarea');
- const texto=(origen?.getAttribute('aria-label')||origen?.innerText||origen?.value||origen?.placeholder||'').trim();
- if(!texto){ventanaLupa.hidden=true;return;}
- ventanaLupa.textContent=texto.slice(0,500);ventanaLupa.hidden=false;
- const ancho=Math.min(400,window.innerWidth-20),alto=Math.min(ventanaLupa.offsetHeight,window.innerHeight-20);
- ventanaLupa.style.left=Math.max(10,Math.min(x+18,window.innerWidth-ancho-10))+'px';
- ventanaLupa.style.top=Math.max(10,Math.min(y+18,window.innerHeight-alto-10))+'px';
+ if(!lupaFlotante)ocultarLupa();
 }
-document.addEventListener('mousemove',e=>ampliarTexto(e.target,e.clientX,e.clientY));
-document.addEventListener('focusin',e=>{const r=e.target.getBoundingClientRect();ampliarTexto(e.target,r.left,r.bottom);});
-document.addEventListener('mouseleave',()=>ventanaLupa.hidden=true);
+actualizarEstadoLupa();
+lupaActual.addEventListener('click',()=>{
+ lupaFlotante=!lupaFlotante;
+ localStorage.setItem('lupaFlotante',String(lupaFlotante));
+ actualizarEstadoLupa();
+});
+// No ampliar información privada introducida en campos de usuario.
+const etiquetasLupa='h1,h2,h3,h4,h5,h6,p,label,li,summary,th,td,button,a,small,strong,span,legend,dt,dd,blockquote';
+function elementoParaLupa(target){
+ if(!(target instanceof Element))return null;
+ if(target.closest('#accesibilidad,#teclado,#visor-lupa,[hidden],[aria-hidden="true"],script,style'))return null;
+ const campo=target.closest('input,textarea,select');
+ if(campo){
+  if(campo.type==='password'||campo.type==='hidden'||campo.type==='file')return null;
+  if(campo.tagName==='INPUT'||campo.tagName==='TEXTAREA'){
+   // Se amplían indicaciones, nunca contraseñas ni datos que el usuario esté escribiendo.
+   const etiqueta=campo.labels?.[0]||null;
+   return etiqueta||campo;
+  }
+  const etiqueta=campo.labels?.[0];
+  return etiqueta||campo;
+ }
+ return target.closest(etiquetasLupa);
+}
+function textoParaLupa(el){
+ if(!el)return '';
+ if(el.matches('input,textarea'))return el.getAttribute('aria-label')||el.placeholder||'';
+ if(el.matches('select')){
+  return el.getAttribute('aria-label')||el.selectedOptions?.[0]?.textContent||'';
+ }
+ // innerText evita leer contenido de secciones ocultas, incluso con estructura anidada.
+ return (el.innerText||el.textContent||el.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,350);
+}
+function colocarLupa(x,y){
+ const margen=12,separacion=20;
+ const ancho=Math.min(420,Math.max(180,window.innerWidth-margen*2));
+ ventanaLupa.style.maxWidth=ancho+'px';
+ let izq=x+separacion;
+ if(izq+ancho>window.innerWidth-margen)izq=Math.max(margen,x-ancho-separacion);
+ ventanaLupa.style.left=izq+'px';
+ const alto=ventanaLupa.getBoundingClientRect().height;
+ let arriba=y+separacion;
+ if(arriba+alto>window.innerHeight-margen)arriba=Math.max(margen,y-alto-separacion);
+ ventanaLupa.style.top=arriba+'px';
+}
+function mostrarLupa(target,x,y){
+ if(!lupaFlotante){ocultarLupa();return;}
+ const elemento=elementoParaLupa(target),texto=textoParaLupa(elemento);
+ if(!texto){ocultarLupa();return;}
+ // Solo recalcular el contenido cuando cambie, evitando parpadeos al mover el puntero.
+ if(ventanaLupa.textContent!==texto)ventanaLupa.textContent=texto;
+ ventanaLupa.hidden=false;
+ colocarLupa(x,y);
+}
+document.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch')return;
+ mostrarLupa(e.target,e.clientX,e.clientY);
+},{passive:true});
+document.addEventListener('pointerover',e=>{
+ if(e.pointerType==='touch')return;
+ mostrarLupa(e.target,e.clientX,e.clientY);
+},{passive:true});
+document.addEventListener('focusin',e=>{
+ if(!lupaFlotante)return;
+ const elemento=elementoParaLupa(e.target);
+ if(!elemento)return;
+ const r=elemento.getBoundingClientRect();
+ mostrarLupa(elemento,Math.min(r.left+10,window.innerWidth-30),Math.min(r.bottom,window.innerHeight-30));
+});
+document.addEventListener('pointerout',e=>{
+ if(!e.relatedTarget)ocultarLupa();
+});
+document.addEventListener('scroll',ocultarLupa,{capture:true,passive:true});
+window.addEventListener('blur',ocultarLupa);
+window.addEventListener('resize',ocultarLupa);
