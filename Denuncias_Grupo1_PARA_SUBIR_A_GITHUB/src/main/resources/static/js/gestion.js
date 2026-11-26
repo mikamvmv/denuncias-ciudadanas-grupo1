@@ -172,7 +172,8 @@ async function mostrarDetalleDenuncia(id){
    ['Dirección o referencia',d.direccion],['Relato del incidente',d.descripcion],
    ['Vehículo involucrado',d.vehiculoInvolucrado?'Sí':'No']
   ];
-  if(d.latitud!=null&&d.longitud!=null)datos.push(['Coordenadas',d.latitud+', '+d.longitud]);
+  if(d.datosVehiculo){datos.push(['Tipo de vehículo',d.datosVehiculo.tipo],['Marca / modelo',d.datosVehiculo.marcaModelo],['Color del vehículo',d.datosVehiculo.color],['Placa',d.datosVehiculo.placa]);}
+  if(d.latitud!=null&&d.longitud!=null)datos.push(['Coordenadas agrupadas en el mapa',d.latitud+', '+d.longitud]);
   if(d.modalidad==='IDENTIFICADA'){
     datos.push(['Nombre del denunciante',d.nombre],['Género',d.genero],['Edad',d.edad==null?'No indicada':d.edad+' años'],['DNI de prueba',d.dni],['Correo',d.correo]);
   }

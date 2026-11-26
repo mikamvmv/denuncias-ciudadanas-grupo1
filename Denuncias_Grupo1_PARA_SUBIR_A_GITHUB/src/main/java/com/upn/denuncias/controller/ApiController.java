@@ -39,7 +39,21 @@ public class ApiController {
   if(comprobante==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"No hay un registro confirmado en esta sesión.");
   return comprobante;
  }
- @GetMapping("/dashboard") public Map<String,Object> dashboard(@RequestParam LocalDate desde,@RequestParam LocalDate hasta,@RequestParam(defaultValue="")String tipo,@RequestParam(defaultValue="")String departamento,@RequestParam(defaultValue="")String provincia,@RequestParam(defaultValue="")String distrito,@RequestParam(defaultValue="")String categoria,@RequestParam(defaultValue="")String subSubcategoria){return dashboard.resumen(desde,hasta,tipo,departamento,provincia,distrito,categoria,subSubcategoria);}
+ @GetMapping("/dashboard") public Map<String,Object> dashboard(
+  @RequestParam LocalDate desde,@RequestParam LocalDate hasta,
+  @RequestParam(defaultValue="")String tipo,@RequestParam(defaultValue="")String departamento,
+  @RequestParam(defaultValue="")String provincia,@RequestParam(defaultValue="")String distrito,
+  @RequestParam(defaultValue="")String categoria,@RequestParam(defaultValue="")String subSubcategoria,
+  @RequestParam(defaultValue="")String estado,@RequestParam(defaultValue="")String modalidad,
+  @RequestParam(defaultValue="")String genero,@RequestParam(required=false)Integer edadMin,
+  @RequestParam(required=false)Integer edadMax,@RequestParam(defaultValue="")String arma,
+  @RequestParam(defaultValue="")String vehiculo,@RequestParam(defaultValue="")String tipoVehiculo,
+  @RequestParam(defaultValue="")String marcaVehiculo,@RequestParam(defaultValue="")String colorVehiculo,
+  @RequestParam(defaultValue="")String franjaHoraria,@RequestParam(defaultValue="")String placaVehiculo,
+  @RequestParam(defaultValue="")String evidencia,@RequestParam(defaultValue="")String coordenadas){
+  return dashboard.resumen(desde,hasta,tipo,departamento,provincia,distrito,categoria,subSubcategoria,
+    estado,modalidad,genero,edadMin,edadMax,arma,vehiculo,tipoVehiculo,marcaVehiculo,colorVehiculo,franjaHoraria,placaVehiculo,evidencia,coordenadas);
+ }
  @GetMapping("/admin/denuncias") public List<Map<String,Object>> ultimas(){return admin.ultimas();}
  @GetMapping("/admin/buscar")
  public Map<String,Object> buscar(@RequestParam(defaultValue="") String codigo,

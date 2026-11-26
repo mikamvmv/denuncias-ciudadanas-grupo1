@@ -47,8 +47,8 @@ public class DenunciaService {
   d.idUbicacion=insertar("INSERT INTO ubicacion (departamento, provincia, distrito, direccion_exacta, latitud, altitud) VALUES (?,?,?,?,?,?)",
       f.departamento,f.provincia,f.distrito,f.direccion,f.latitud,null);
   if("SI".equals(f.conVehiculo)){
-    d.idVehiculo=insertar("INSERT INTO vehiculo (placa_vehiculo,color_vehiculo,marca_modelo_vehiculo,descripcion_vehiculo) VALUES (?,?,?,?)",
-      f.placaVehiculo,f.colorVehiculo,f.marcaModeloVehiculo,f.descripcionVehiculo);
+    d.idVehiculo=insertar("INSERT INTO vehiculo (placa_vehiculo,color_vehiculo,marca_modelo_vehiculo,descripcion_vehiculo,tipo_vehiculo) VALUES (?,?,?,?,?)",
+      f.placaVehiculo,f.colorVehiculo,f.marcaModeloVehiculo,f.descripcionVehiculo,f.tipoVehiculo);
   }
   if(!d.anonimo){
     String nombre=identidad[1];String[] partes=nombre.split(" ",2);

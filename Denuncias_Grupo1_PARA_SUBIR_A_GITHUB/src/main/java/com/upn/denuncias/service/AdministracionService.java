@@ -107,6 +107,11 @@ public class AdministracionService {
         res.put("departamento",d.departamento);res.put("provincia",d.provincia);
         res.put("distrito",d.distrito);res.put("direccion",d.direccion);
         res.put("descripcion",d.descripcion);res.put("vehiculoInvolucrado",d.idVehiculo!=null);
+        if(d.idVehiculo!=null){
+            var vehiculos=jdbc.query("SELECT tipo_vehiculo,marca_modelo_vehiculo,color_vehiculo,placa_vehiculo FROM vehiculo WHERE id_vehiculo=?",
+                (rs,i)->{Map<String,Object> v=new LinkedHashMap<>();v.put("tipo",rs.getString("tipo_vehiculo"));v.put("marcaModelo",rs.getString("marca_modelo_vehiculo"));v.put("color",rs.getString("color_vehiculo"));v.put("placa",rs.getString("placa_vehiculo"));return v;},d.idVehiculo);
+            if(!vehiculos.isEmpty())res.put("datosVehiculo",vehiculos.get(0));
+        }
         if(d.latitud!=null&&d.longitud!=null){res.put("latitud",d.latitud);res.put("longitud",d.longitud);}
         if(!d.anonimo){
             res.put("nombre",d.nombre==null?"":d.nombre);
