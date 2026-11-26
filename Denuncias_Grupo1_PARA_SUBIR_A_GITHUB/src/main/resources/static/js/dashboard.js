@@ -91,27 +91,28 @@ let mapaCalor=null,capaCalor=null;
 iniciarMapaCalor();
 iniciar();
 function iniciarMapaCalor(){
- if(!window.L||!$('mapa-calor')){$('mapa-calor-aviso').textContent='No se pudo cargar el mapa. Los demás indicadores siguen disponibles.';return;}
+ if(!window.L||!L.heatLayer||!$('mapa-calor')){$('mapa-calor-aviso').textContent='No se pudo cargar el mapa de calor. Los demás indicadores siguen disponibles.';return;}
  mapaCalor=L.map('mapa-calor',{scrollWheelZoom:false}).setView([-9.19,-75.015],5);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mapaCalor);
- capaCalor=L.layerGroup().addTo(mapaCalor);
  setTimeout(()=>mapaCalor.invalidateSize(),250);
 }
 function actualizarMapaCalor(puntos){
- if(!mapaCalor||!capaCalor)return;
- capaCalor.clearLayers();
- if(!puntos.length){$('mapa-calor-aviso').textContent='No hay denuncias con coordenadas para los filtros seleccionados. El mapa no incluye registros sin ubicación GPS.';return;}
- const max=Math.max(...puntos.map(p=>p.cantidad||1)),bounds=[];
- for(const p of puntos){
-  const intensidad=(p.cantidad||1)/max;
-  const color=p.cantidad>=10?'#a40000':p.cantidad>=4?'#e05a20':'#f2b544';
-  const radio=450+Math.sqrt(p.cantidad||1)*330;
-  const circulo=L.circle([p.latitud,p.longitud],{radius:radio,color,weight:1,fillColor:color,fillOpacity:.38,opacity:.8}).bindPopup('<strong>'+String(p.distrito||'Zona agrupada').replace(/[&<>"']/g,'')+'</strong><br>'+p.cantidad+' denuncia(s) agrupadas');
-  circulo.addTo(capaCalor);bounds.push([p.latitud,p.longitud]);
- }
+ if(!mapaCalor)return;
+ if(capaCalor){mapaCalor.removeLayer(capaCalor);capaCalor=null;}
+ const validos=(puntos||[]).map(p=>({
+  lat:Number(p.latitud),lon:Number(p.longitud),peso:Math.max(0.1,Number(p.cantidad)||1)
+ })).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Number.isFinite(p.peso));
+ if(!validos.length){$('mapa-calor-aviso').textContent='No hay denuncias con coordenadas para los filtros seleccionados. El mapa no incluye registros sin ubicación GPS.';return;}
+ const coordenadas=validos.map(p=>[p.lat,p.lon,p.peso]);
+ const max=Math.max(1,...validos.map(p=>p.peso));
+ capaCalor=L.heatLayer(coordenadas,{
+  radius:42,blur:34,maxZoom:10,max,minOpacity:0.24,
+  gradient:{0.18:'#fff176',0.38:'#ffca28',0.58:'#ff9800',0.78:'#e53935',1:'#8e0000'}
+ }).addTo(mapaCalor);
+ const bounds=validos.map(p=>[p.lat,p.lon]);
  if(bounds.length>1)mapaCalor.fitBounds(bounds,{padding:[24,24],maxZoom:10});
  else mapaCalor.setView(bounds[0],9);
- $('mapa-calor-aviso').textContent=puntos.length+' zona(s) agrupada(s) con coordenadas. La intensidad representa la cantidad de reportes; no equivale a una tasa de criminalidad ni a estadísticas oficiales.';
+ $('mapa-calor-aviso').textContent=validos.length+' zona(s) agrupada(s) con coordenadas. El sombreado muestra la concentración relativa de reportes en los filtros seleccionados; no equivale a una tasa de criminalidad ni a estadísticas oficiales.';
 }
 
 function tabla(id,datos){

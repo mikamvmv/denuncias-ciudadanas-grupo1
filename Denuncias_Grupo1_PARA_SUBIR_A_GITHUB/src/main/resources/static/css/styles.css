@@ -178,7 +178,6 @@ body.contrast .selection-description{background:#111!important;color:#fff!import
 @media(max-width:1000px){#filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#filtros{grid-template-columns:1fr}.heatmap-map{height:390px}}
 
-.heatmap-legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;color:#374151;font-size:.9rem}
-.heatmap-legend span{display:inline-flex;align-items:center;gap:7px}
-.heatmap-legend i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #555}
-.heat-low{background:#f2b544}.heat-medium{background:#e05a20}.heat-high{background:#a40000}
+.heatmap-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;color:#374151;font-size:.9rem}
+.heatmap-gradient{height:13px;flex:1;min-width:150px;max-width:420px;border-radius:999px;border:1px solid #b7a9a0;background:linear-gradient(90deg,#fff176 0%,#ffca28 25%,#ff9800 50%,#e53935 75%,#8e0000 100%);box-shadow:0 1px 3px #0002}
+.heatmap-map{overflow:hidden}
