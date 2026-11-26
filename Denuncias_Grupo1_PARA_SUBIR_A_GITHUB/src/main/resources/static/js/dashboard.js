@@ -104,9 +104,9 @@ function actualizarMapaCalor(puntos){
  const max=Math.max(...puntos.map(p=>p.cantidad||1)),bounds=[];
  for(const p of puntos){
   const intensidad=(p.cantidad||1)/max;
-  const color=intensidad>.66?'#a40000':intensidad>.33?'#e05a20':'#f2b544';
+  const color=p.cantidad>=10?'#a40000':p.cantidad>=4?'#e05a20':'#f2b544';
   const radio=450+Math.sqrt(p.cantidad||1)*330;
-  const circulo=L.circle([p.latitud,p.longitud],{radius:radio,color,weight:1,fillColor:color,fillOpacity:.28,opacity:.75}).bindPopup('<strong>'+String(p.distrito||'Zona agrupada').replace(/[&<>"']/g,'')+'</strong><br>'+p.cantidad+' denuncia(s) agrupadas');
+  const circulo=L.circle([p.latitud,p.longitud],{radius:radio,color,weight:1,fillColor:color,fillOpacity:.38,opacity:.8}).bindPopup('<strong>'+String(p.distrito||'Zona agrupada').replace(/[&<>"']/g,'')+'</strong><br>'+p.cantidad+' denuncia(s) agrupadas');
   circulo.addTo(capaCalor);bounds.push([p.latitud,p.longitud]);
  }
  if(bounds.length>1)mapaCalor.fitBounds(bounds,{padding:[24,24],maxZoom:10});
@@ -174,7 +174,7 @@ async function cargar(){
  }catch(e){
   if(n!==numeroPeticion)return;
   $('dashboard-error').textContent=e.message;$('dashboard-status').textContent='No se pudieron actualizar los indicadores.';
-  ['k-total','k-atendidas','k-pendientes','k-promedio'].forEach(id=>$(id).textContent='—');
+  ['k-total','k-atendidas','k-pendientes','k-promedio','k-identificadas-genero','k-vehiculos','k-homicidios-armas'].forEach(id=>$(id).textContent='—');
   graficos.forEach(c=>c.destroy());graficos=[];
   ['tabla-tipo','tabla-estado','tabla-mes','tabla-modalidad','tabla-distritos','tabla-genero','tabla-edad','tabla-armas','tabla-tipo-vehiculo','tabla-color-vehiculo','tabla-marca-vehiculo','tabla-franja'].forEach(id=>$(id)?.replaceChildren());
  }
