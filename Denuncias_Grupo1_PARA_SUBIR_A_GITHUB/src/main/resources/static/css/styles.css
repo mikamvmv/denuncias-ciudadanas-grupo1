@@ -156,3 +156,12 @@ body.contrast #visor-lupa.magnifier-view{background:#111;color:#fff;border-color
 .lupa-prueba{border:2px dashed #9d1727;background:#fff8dd;padding:10px 14px;border-radius:7px;font-weight:650;margin:12px 0;}
 body.contrast #visor-lupa.magnifier-view{background:#141414!important;color:#fff!important;border-color:#ffe66b!important;}
 body.contrast .lupa-prueba{background:#161616;color:#fff;border-color:#ffe66b;}
+
+/* Descripciones breves para confirmar la clasificación elegida. */
+.selection-description{
+ display:block;margin:6px 0 14px;padding:9px 12px;
+ border-left:4px solid #17658d;border-radius:5px;
+ background:#eef6fb;color:#243b4c;line-height:1.5;
+}
+.selection-description[hidden]{display:none!important;}
+body.contrast .selection-description{background:#111!important;color:#fff!important;border-color:#ffe66b!important;}

@@ -16,10 +16,141 @@ if($('denuncia-form')){
  const solicitud=crypto.randomUUID(),claveBorradorFechaHora='denuncia-fecha-hora:v1:'+modalidad;let archivos=[],datos=null,enviando=false;
  // Tres niveles dependientes para la clasificación proporcionada.
  let catalogoDelitos=[];
+ const descripcionesCategorias={
+  'DELITOS CONTRA LA VIDA, EL CUERPO Y LA SALUD':'Hechos que afectan la vida, la integridad física o la salud de una persona.',
+  'DELITOS CONTRA EL HONOR':'Hechos que dañan la reputación, el buen nombre o la dignidad de una persona.',
+  'DELITOS CONTRA LA FAMILIA':'Hechos que afectan la seguridad, los derechos o las responsabilidades dentro del entorno familiar.',
+  'DELITOS CONTRA LA LIBERTAD':'Hechos que limitan la libertad de una persona para decidir, desplazarse, comunicarse o actuar.',
+  'DELITOS CONTRA EL PATRIMONIO':'Hechos que afectan bienes, dinero, propiedades o pertenencias de una persona o entidad.',
+  'DELITOS CONTRA LA FE PÚBLICA':'Hechos relacionados con falsificar, alterar o usar documentos, monedas o signos oficiales de manera engañosa.',
+  'DELITOS CONTRA LA SEGURIDAD PÚBLICA':'Hechos que pueden poner en riesgo a varias personas, el transporte, los servicios o la tranquilidad pública.',
+  'DELITOS CONTRA LA ADMINISTRACIÓN PÚBLICA':'Hechos relacionados con el uso indebido del cargo o de los recursos de una entidad pública.',
+  'DELITOS CONTRA EL ORDEN ECONÓMICO':'Hechos que afectan el comercio, los impuestos, las finanzas o los derechos de los consumidores.',
+  'DELITOS CONTRA EL MEDIO AMBIENTE':'Hechos que dañan el agua, el aire, el suelo, los animales, las plantas o los recursos naturales.',
+  'DELITOS CONTRA LA HUMANIDAD Y EL DERECHO INTERNACIONAL':'Hechos de extrema gravedad que afectan a grupos de personas o incumplen normas internacionales.',
+  'DELITOS ELECTORALES':'Hechos que alteran o buscan influir ilegalmente en las elecciones y el voto.',
+  'DELITOS MILITARES Y POLICIALES':'Hechos relacionados con el incumplimiento de deberes o abusos dentro del ámbito militar o policial.',
+  'DELITOS CONTRA LA ADMINISTRACIÓN DE JUSTICIA (complemento)':'Hechos que dificultan una investigación, un proceso judicial o el esclarecimiento de la verdad.',
+  'OTROS / NO CLASIFICADOS':'Hechos que aún no encajan en una categoría específica de esta lista.'
+ };
+ const descripcionesSubcategorias={
+  'Homicidio':'Dar muerte a otra persona.',
+  'Aborto':'Hechos relacionados con la interrupción del embarazo en circunstancias contempladas por la ley.',
+  'Lesiones':'Causar daño físico o afectar la salud de otra persona.',
+  'Exposición a peligro':'Poner a una persona en una situación que amenaza su vida o integridad, o no auxiliarla cuando corresponde.',
+  'Prácticas indebidas':'Realizar prácticas prohibidas que afectan la integridad o los derechos de las personas.',
+  'Injuria':'Ofender o agraviar a una persona afectando su dignidad.',
+  'Calumnia':'Atribuir falsamente a alguien la comisión de un delito.',
+  'Difamación':'Afirmar o difundir hechos que perjudican la reputación de una persona ante otras.',
+  'Violencia familiar':'Ejercer violencia física, psicológica, sexual o económica contra una persona del entorno familiar.',
+  'Matrimonios ilegales':'Celebrar o mantener un matrimonio que no está permitido por la ley.',
+  'Delitos contra el estado civil':'Alterar o falsear información sobre el nacimiento, identidad o estado civil de una persona.',
+  'Atentados contra la patria potestad':'Afectar ilegalmente los derechos y responsabilidades de madres, padres o tutores sobre menores.',
+  'Omisión de asistencia familiar':'Incumplir obligaciones legales de apoyo y manutención familiar.',
+  'Violación de la libertad personal':'Privar, limitar o presionar ilegalmente la libertad de decisión o movimiento de una persona.',
+  'Trata de personas':'Captar, trasladar o retener personas con fines de explotación.',
+  'Violación de la libertad sexual':'Afectar la libertad de una persona para decidir sobre su vida sexual.',
+  'Violación de la libertad de tránsito':'Impedir o limitar ilegalmente el ingreso, salida o desplazamiento de una persona.',
+  'Violación de la libertad de expresión':'Impedir ilegalmente que una persona exprese sus ideas o se reúna.',
+  'Violación de la libertad de trabajo':'Obligar a alguien a trabajar o impedir ilegalmente que ejerza su actividad.',
+  'Violación de la libertad religiosa':'Impedir o afectar la libertad de una persona para practicar su religión.',
+  'Violación de la libertad de comunicación':'Intervenir o acceder sin autorización a comunicaciones privadas.',
+  'Hurto':'Tomar un bien ajeno sin permiso y sin emplear violencia o amenaza contra una persona.',
+  'Robo':'Apoderarse de un bien ajeno usando violencia o amenazas contra una persona.',
+  'Extorsión':'Obligar a alguien, mediante amenazas o presión, a entregar dinero, bienes o realizar algo.',
+  'Usurpación':'Ocupar, despojar o interferir ilegalmente en la posesión de un terreno, inmueble o recurso.',
+  'Apropiación ilícita':'Quedarse o disponer de un bien ajeno que se recibió con obligación de devolver o entregar.',
+  'Estafa y otras defraudaciones':'Engañar a alguien para obtener un beneficio económico o causarle una pérdida.',
+  'Daño a la propiedad':'Destruir, deteriorar o perjudicar bienes que pertenecen a otra persona o entidad.',
+  'Delitos informáticos patrimoniales':'Usar sistemas o medios digitales para acceder, manipular o afectar bienes, dinero o información con valor.',
+  'Falsificación de documentos':'Crear o modificar documentos para que parezcan auténticos cuando no lo son.',
+  'Uso de documento falso':'Presentar o utilizar un documento falso como si fuera verdadero.',
+  'Falsificación de sellos y timbres':'Imitar o alterar sellos, timbres o marcas oficiales.',
+  'Falsedad genérica':'Presentar información falsa de manera que pueda causar perjuicio o engaño.',
+  'Falsificación de moneda':'Fabricar o alterar dinero para hacerlo pasar por auténtico.',
+  'Delitos contra la propiedad intelectual':'Copiar, usar o comercializar obras, marcas o inventos ajenos sin autorización.',
+  'Delitos de peligro común':'Crear riesgos graves para la seguridad de las personas, por ejemplo mediante fuego, explosivos o armas.',
+  'Delitos contra la seguridad de los medios de transporte':'Realizar acciones que ponen en peligro vehículos, pasajeros o el tránsito.',
+  'Delitos contra la seguridad de los servicios públicos':'Interrumpir o dañar servicios que necesita la población, como agua, electricidad o comunicaciones.',
+  'Delitos contra la salud pública':'Realizar actividades que ponen en riesgo la salud de la población.',
+  'Delitos contra la tranquilidad pública':'Participar en acciones u organizaciones que alteran gravemente la paz y seguridad de la comunidad.',
+  'Cohecho':'Ofrecer, entregar, solicitar o recibir beneficios indebidos relacionados con una función pública.',
+  'Peculado':'Apropiarse o usar indebidamente dinero o bienes confiados a un funcionario por su cargo.',
+  'Concusión y exacción':'Exigir o cobrar indebidamente dinero o beneficios aprovechando una función pública.',
+  'Abuso de autoridad':'Usar un cargo público para actuar fuera de las atribuciones o perjudicar a alguien.',
+  'Negligencia y omisión':'No cumplir deberes del cargo o actuar sin el cuidado que corresponde.',
+  'Delitos contra la administración de justicia':'Realizar actos que perjudican el trabajo de jueces, fiscales o autoridades de justicia.',
+  'Otros':'Otras conductas indebidas vinculadas con el ejercicio de funciones públicas.',
+  'Delitos aduaneros':'Ingresar, sacar o comerciar mercancías incumpliendo las reglas aduaneras.',
+  'Delitos tributarios':'Evitar o defraudar ilegalmente el pago de impuestos y obligaciones tributarias.',
+  'Delitos financieros':'Realizar operaciones ilegales que afectan el sistema financiero o el dinero de otras personas.',
+  'Delitos contra los consumidores':'Engañar o perjudicar a compradores mediante productos, precios o publicidad.',
+  'Contaminación':'Dañar el ambiente mediante sustancias o residuos que contaminan el agua, aire o suelo.',
+  'Delitos contra la flora y fauna':'Dañar, capturar, cazar o comerciar ilegalmente plantas y animales.',
+  'Delitos contra los recursos naturales':'Extraer o explotar ilegalmente recursos de la naturaleza.',
+  'Delitos contra la humanidad':'Cometer actos graves y sistemáticos que afectan a poblaciones o grupos humanos.',
+  'Discriminación':'Tratar injustamente o excluir a una persona por alguna característica personal o grupal.',
+  'Delitos contra el derecho internacional':'Realizar actos prohibidos por normas internacionales, incluso fuera del territorio nacional.',
+  'Fraude electoral':'Alterar o manipular ilegalmente el desarrollo o resultado de una elección.',
+  'Coacción al elector':'Presionar o amenazar a una persona para influir en su voto.',
+  'Compra de votos':'Ofrecer o entregar dinero o beneficios a cambio del voto de una persona.',
+  'Alteración de actas electorales':'Modificar o falsificar registros oficiales de una elección.',
+  'Suplantación de identidad electoral':'Votar o realizar trámites electorales haciéndose pasar por otra persona.',
+  'Propaganda ilegal':'Realizar propaganda electoral incumpliendo las prohibiciones o reglas aplicables.',
+  'Deserción':'Abandonar sin autorización el servicio o las obligaciones militares.',
+  'Ins subordinación':'Desobedecer o resistirse a órdenes legítimas dentro del ámbito militar o policial.',
+  'Abuso de autoridad militar':'Usar indebidamente la autoridad o el cargo dentro de una institución militar.',
+  'Delitos en acto de servicio':'Cometer una conducta prohibida mientras se cumplen funciones de servicio.',
+  'Falso testimonio':'Dar información falsa al declarar como testigo ante una autoridad.',
+  'Obstrucción de investigación':'Dificultar o impedir que se investigue un hecho.',
+  'Encubrimiento personal':'Ayudar a una persona a evitar la investigación o actuación de la justicia.',
+  'Encubrimiento real':'Ocultar, alterar o hacer desaparecer objetos o pruebas relacionados con un hecho.',
+  'Omisión de denuncia':'No comunicar a la autoridad un hecho cuando existe obligación legal de hacerlo.',
+  'Otro delito no especificado':'Registrar un hecho que no aparece descrito en las demás opciones.',
+  'Delito en investigación (por clasificar)':'Registrar un hecho cuya clasificación todavía no se ha determinado.',
+  'Hecho no constitutivo de delito (para derivar a otra vía)':'Registrar una situación que podría requerir atención por otra vía y no como delito.'
+ };
+ function formatearCategoria(nombre){
+  const minuscula=String(nombre||'').toLocaleLowerCase('es');
+  return minuscula.charAt(0).toLocaleUpperCase('es')+minuscula.slice(1);
+ }
+ function actualizarDescripcion(id,descripcion){
+  const el=$(id);if(!el)return;
+  el.textContent=descripcion||'';el.hidden=!descripcion;
+ }
+ function descripcionSubSubcategoria(nombre,subcategoria){
+  const n=String(nombre||'').toLocaleLowerCase('es');
+  if(n.includes('arma de fuego'))return 'Indica que en el hecho se utilizó un arma de fuego.';
+  if(n.includes('arma blanca'))return 'Indica que se utilizó un objeto cortante o punzante, como un cuchillo o una navaja.';
+  if(n.includes('culpos'))return 'Se refiere a un hecho ocurrido por falta de cuidado o negligencia, sin que el resultado haya sido buscado.';
+  if(n.includes('doloso'))return 'Se refiere a un hecho realizado intencionalmente.';
+  if(n.includes('agravad'))return 'Es una modalidad que incluye circunstancias que hacen que el hecho sea más grave.';
+  if(n.includes('simple'))return 'Es la modalidad básica de este hecho, sin las circunstancias adicionales que describen otras opciones.';
+  if(n.includes('digital')||n.includes('internet')||n.includes('redes sociales')||n.includes('correo electrónico'))return 'El hecho se realizó o difundió mediante internet, redes sociales, correo u otro medio digital.';
+  if(n.includes('no consentido'))return 'Se refiere a una situación realizada sin el consentimiento de la persona afectada.';
+  if(n.includes('consentido'))return 'Se refiere a una situación en la que se indicó que existió consentimiento; selecciona esta opción solo si coincide con lo ocurrido.';
+  if(n.includes('ilegal')||n.includes('sin licencia')||n.includes('sin autorización'))return 'Describe una acción realizada sin permiso o fuera de lo que permite la ley.';
+  if(n.includes('menor de edad'))return 'Se refiere a un hecho en el que la persona afectada es menor de 18 años.';
+  if(n.includes('leve'))return 'Describe una afectación de menor intensidad, de acuerdo con la clasificación del hecho.';
+  if(n.includes('grave'))return 'Describe una afectación de mayor intensidad o consecuencias importantes.';
+  if(n.includes('por violencia familiar'))return 'Indica que el hecho ocurrió dentro de una situación de violencia en el entorno familiar.';
+  if(n.includes('familiar'))return 'Indica que el hecho se produjo en el contexto de una relación familiar.';
+  if(n.includes('público'))return 'Se refiere a un bien, documento, espacio o servicio de carácter público.';
+  if(n.includes('privado'))return 'Se refiere a un bien o documento de propiedad o uso privado.';
+  return 'Es una forma específica de '+String(subcategoria||'este hecho').toLocaleLowerCase('es')+'. Selecciona esta opción si el detalle coincide con lo ocurrido.';
+ }
+ function actualizarDescripciones(){
+  const categoria=catalogoDelitos.find(c=>c.nombre===$('categoria').value);
+  const subcategoria=categoria?.subcategorias.find(s=>s.nombre===$('tipo').value);
+  const detalle=$('sub-subcategoria').value;
+  actualizarDescripcion('descripcion-categoria',categoria?descripcionesCategorias[categoria.nombre]||'Agrupa hechos relacionados con esta categoría.': '');
+  actualizarDescripcion('descripcion-subcategoria',subcategoria?descripcionesSubcategorias[subcategoria.nombre]||'Agrupa hechos relacionados con esta subcategoría.': '');
+  actualizarDescripcion('descripcion-sub-subcategoria',detalle?descripcionSubSubcategoria(detalle,subcategoria?.nombre):'');
+ }
  function actualizarCategorias(){
   const s=$('categoria');s.replaceChildren(new Option('Selecciona una categoría',''));
-  for(const c of catalogoDelitos)s.add(new Option(c.nombre,c.nombre));
-  s.disabled=false;actualizarSubcategorias();
+  for(const c of catalogoDelitos)s.add(new Option(formatearCategoria(c.nombre),c.nombre));
+  s.disabled=false;actualizarSubcategorias();actualizarDescripciones();
  }
  function subcategoriaActual(){
   return catalogoDelitos.find(c=>c.nombre===$('categoria').value)?.subcategorias.find(s=>s.nombre===$('tipo').value);
@@ -37,8 +168,9 @@ if($('denuncia-form')){
   sel.replaceChildren(new Option('Selecciona una sub-subcategoría',''));
   for(const d of detalles)sel.add(new Option(d,d));
  }
- $('categoria').addEventListener('change',()=>{actualizarSubcategorias();mostrarPreguntasContextuales();});
- $('tipo').addEventListener('change',()=>{actualizarSubSubcategorias();mostrarPreguntasContextuales();});
+ $('categoria').addEventListener('change',()=>{actualizarSubcategorias();actualizarDescripciones();mostrarPreguntasContextuales();});
+ $('tipo').addEventListener('change',()=>{actualizarSubSubcategorias();actualizarDescripciones();mostrarPreguntasContextuales();});
+ $('sub-subcategoria').addEventListener('change',()=>{actualizarDescripciones();if(requierePreguntaArma()!==Boolean($('extra-objeto')))mostrarPreguntasContextuales();});
  fetch('/api/catalogo-delitos',{credentials:'same-origin'}).then(async r=>{
   if(!r.ok)throw new Error('No se pudo cargar el catálogo de delitos.');
   return r.json();
@@ -72,7 +204,6 @@ if($('denuncia-form')){
   ],
   seguridad:[
    {id:'contexto',label:'¿En qué lugar o contexto ocurrió?',tipo:'select',opciones:['Vía pública','Vivienda','Centro de trabajo o estudios','Transporte','Internet o llamadas','Otro','No sé']},
-   {id:'objeto',label:'¿Observaste algún objeto potencialmente peligroso involucrado?',tipo:'select',opciones:['No','Arma blanca u objeto punzocortante','Arma de fuego','Otro objeto','No pude identificarlo','Prefiero no responder']},
    {id:'ayuda',label:'¿Se solicitó ayuda en ese momento?',tipo:'select',opciones:['Sí','No','No sé','Prefiero no responder']}
   ],
   familiar:[
@@ -109,6 +240,19 @@ if($('denuncia-form')){
    if(sub.includes('informático')||sub.includes('comunicaci'))return 'digital';
    return 'otros';
  }
+ function requierePreguntaArma(){
+   const categoria=$('categoria').value,sub=$('tipo').value,detalle=$('sub-subcategoria').value;
+   if(detalle.toLocaleLowerCase('es').includes('arma'))return true;
+   if(categoria.includes('VIDA, EL CUERPO'))return ['Homicidio','Lesiones','Exposición a peligro'].includes(sub);
+   if(categoria.includes('FAMILIA'))return sub==='Violencia familiar';
+   if(categoria.includes('LIBERTAD'))return ['Violación de la libertad personal','Trata de personas','Violación de la libertad sexual'].includes(sub);
+   if(categoria.includes('PATRIMONIO'))return ['Robo','Extorsión','Usurpación'].includes(sub);
+   if(categoria.includes('SEGURIDAD PÚBLICA'))return ['Delitos de peligro común','Delitos contra la seguridad de los medios de transporte','Delitos contra la tranquilidad pública'].includes(sub);
+   if(categoria.includes('MILITARES Y POLICIALES'))return true;
+   if(categoria.includes('HUMANIDAD')&&sub==='Delitos contra la humanidad')return true;
+   return false;
+ }
+ const preguntaArma={id:'objeto',label:'¿Se utilizó, mostró o se amenazó con algún arma u objeto potencialmente peligroso?',tipo:'select',opciones:['No','Arma blanca u objeto punzocortante','Arma de fuego','Otro objeto','No pude identificarlo','Prefiero no responder']};
  function mostrarPreguntasContextuales(){
    const contenedor=$('preguntas-contextuales');
    const grupo=categoriaContextual(),subtipo=$('tipo').value;
@@ -118,6 +262,7 @@ if($('denuncia-form')){
      return;
    }
    const lista=(preguntasPorGrupo[grupo]||[]).filter(q=>!(q.id==='vivienda'&&grupo==='patrimonio'&&!['Robo','Hurto','Daño a la propiedad'].includes(subtipo)));
+   if(requierePreguntaArma()&&!lista.some(q=>q.id==='objeto'))lista.push(preguntaArma);
    $('detalles-contextuales-ayuda').textContent='Preguntas orientativas para '+$('categoria').value.toLowerCase()+(subtipo?' · '+subtipo:'')+'. Puedes dejarlas en blanco o elegir «Prefiero no responder».';
    for(const pregunta of lista){
      const col=document.createElement('div');col.className='col-md-6 contextual-field';
@@ -134,7 +279,7 @@ if($('denuncia-form')){
      }
      campo.id=id;campo.dataset.detalleEtiqueta=pregunta.label;campo.autocomplete='off';
      col.append(label,campo);contenedor.append(col);
-     if(grupo==='seguridad'&&pregunta.id==='objeto'){
+     if(pregunta.id==='objeto'){
       const adicional=document.createElement('div');adicional.id='detalle-objeto-peligroso';adicional.className='col-md-6 contextual-field';adicional.hidden=true;
       const titulo=document.createElement('label');titulo.htmlFor='tipo-objeto-peligroso';titulo.textContent='¿Qué tipo de arma u objeto era? (opcional)';
       const lista=document.createElement('select');lista.id='tipo-objeto-peligroso';lista.className='form-select';lista.dataset.detalleEtiqueta='Tipo de arma u objeto peligroso';lista.disabled=true;
