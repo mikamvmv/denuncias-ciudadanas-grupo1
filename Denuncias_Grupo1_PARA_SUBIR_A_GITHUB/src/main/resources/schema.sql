@@ -28,8 +28,9 @@ CREATE TABLE IF NOT EXISTS subcategoria (
 CREATE TABLE IF NOT EXISTS vehiculo (
  id_vehiculo BIGINT AUTO_INCREMENT PRIMARY KEY, placa_vehiculo VARCHAR(10),
  color_vehiculo VARCHAR(50), marca_modelo_vehiculo VARCHAR(100),
- descripcion_vehiculo VARCHAR(255)
+ descripcion_vehiculo VARCHAR(255), tipo_vehiculo VARCHAR(60)
 ) ENGINE=InnoDB;
+ALTER TABLE vehiculo ADD COLUMN IF NOT EXISTS tipo_vehiculo VARCHAR(60) NULL;
 CREATE TABLE IF NOT EXISTS ubicacion (
  id_ubicacion BIGINT AUTO_INCREMENT PRIMARY KEY,
  departamento VARCHAR(100) NOT NULL, provincia VARCHAR(100) NOT NULL,

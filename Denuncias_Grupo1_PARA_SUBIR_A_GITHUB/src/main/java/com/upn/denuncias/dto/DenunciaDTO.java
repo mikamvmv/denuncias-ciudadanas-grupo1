@@ -21,6 +21,7 @@ public class DenunciaDTO {
  @Pattern(regexp="SI|NO") public String conVehiculo;
  @Size(max=10) public String placaVehiculo;
  @Size(max=50) public String colorVehiculo;
+ @Size(max=60) public String tipoVehiculo;
  @Size(max=100) public String marcaModeloVehiculo;
  @Size(max=255) public String descripcionVehiculo;
  @AssertTrue public boolean confirmado;

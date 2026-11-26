@@ -165,3 +165,20 @@ body.contrast .lupa-prueba{background:#161616;color:#fff;border-color:#ffe66b;}
 }
 .selection-description[hidden]{display:none!important;}
 body.contrast .selection-description{background:#111!important;color:#fff!important;border-color:#ffe66b!important;}
+
+/* Dashboard de analítica avanzada: filtros, mapas y visualizaciones adicionales. */
+#filtros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:12px}
+#filtros>div{min-width:0}
+#filtros .btn{align-self:end}
+.admin-stat-section{margin-top:38px}
+.admin-stat-section>h2{margin-bottom:8px}
+.admin-stat-section .charts{margin-top:16px}
+.heatmap-map{width:100%;height:520px;border:1px solid #cbd5df;border-radius:12px;background:#e9eef2;z-index:1}
+#mapa-calor-aviso{margin-top:8px}
+@media(max-width:1000px){#filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#filtros{grid-template-columns:1fr}.heatmap-map{height:390px}}
+
+.heatmap-legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;color:#374151;font-size:.9rem}
+.heatmap-legend span{display:inline-flex;align-items:center;gap:7px}
+.heatmap-legend i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #555}
+.heat-low{background:#f2b544}.heat-medium{background:#e05a20}.heat-high{background:#a40000}

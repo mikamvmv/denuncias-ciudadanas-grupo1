@@ -3,7 +3,7 @@ let graficos=[],numeroPeticion=0,catalogoUbigeo=[];
 let filtrosGuardados={};
 try{filtrosGuardados=JSON.parse(localStorage.getItem('dashboardFiltros')||'{}');}
 catch{localStorage.removeItem('dashboardFiltros');}
-['desde','hasta'].forEach(id=>{if(filtrosGuardados[id]&&$(id))$(id).value=filtrosGuardados[id];});
+['desde','hasta','filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-arma','filtro-vehiculo','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>{if(filtrosGuardados[id]&&$(id))$(id).value=filtrosGuardados[id];});
 const camposUbicacion=['filtro-departamento','filtro-provincia','filtro-distrito'];
 let catalogoDelitos=[];
 const normalizarUbigeo=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-PE').replace(/[^a-z0-9]/g,'');
@@ -38,7 +38,7 @@ function actualizarJerarquia(){
  $('filtro-distrito').disabled=!departamento||!provincia;
 }
 function guardarFiltros(){
- const v={};['desde','hasta','filtro-categoria','filtro-tipo','filtro-subsubcategoria',...camposUbicacion].forEach(id=>v[id]=$(id).value);
+ const v={};['desde','hasta','filtro-categoria','filtro-tipo','filtro-subsubcategoria',...camposUbicacion,'filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-arma','filtro-vehiculo','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>v[id]=$(id).value);
  localStorage.setItem('dashboardFiltros',JSON.stringify(v));
 }
 function cargarCategorias(){
@@ -87,7 +87,33 @@ async function iniciar(){
   $('dashboard-status').textContent='No se pudieron inicializar los filtros.';
  }
 }
+let mapaCalor=null,capaCalor=null;
+iniciarMapaCalor();
 iniciar();
+function iniciarMapaCalor(){
+ if(!window.L||!$('mapa-calor')){$('mapa-calor-aviso').textContent='No se pudo cargar el mapa. Los demás indicadores siguen disponibles.';return;}
+ mapaCalor=L.map('mapa-calor',{scrollWheelZoom:false}).setView([-9.19,-75.015],5);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mapaCalor);
+ capaCalor=L.layerGroup().addTo(mapaCalor);
+ setTimeout(()=>mapaCalor.invalidateSize(),250);
+}
+function actualizarMapaCalor(puntos){
+ if(!mapaCalor||!capaCalor)return;
+ capaCalor.clearLayers();
+ if(!puntos.length){$('mapa-calor-aviso').textContent='No hay denuncias con coordenadas para los filtros seleccionados. El mapa no incluye registros sin ubicación GPS.';return;}
+ const max=Math.max(...puntos.map(p=>p.cantidad||1)),bounds=[];
+ for(const p of puntos){
+  const intensidad=(p.cantidad||1)/max;
+  const color=intensidad>.66?'#a40000':intensidad>.33?'#e05a20':'#f2b544';
+  const radio=450+Math.sqrt(p.cantidad||1)*330;
+  const circulo=L.circle([p.latitud,p.longitud],{radius:radio,color,weight:1,fillColor:color,fillOpacity:.28,opacity:.75}).bindPopup('<strong>'+String(p.distrito||'Zona agrupada').replace(/[&<>"']/g,'')+'</strong><br>'+p.cantidad+' denuncia(s) agrupadas');
+  circulo.addTo(capaCalor);bounds.push([p.latitud,p.longitud]);
+ }
+ if(bounds.length>1)mapaCalor.fitBounds(bounds,{padding:[24,24],maxZoom:10});
+ else mapaCalor.setView(bounds[0],9);
+ $('mapa-calor-aviso').textContent=puntos.length+' zona(s) agrupada(s) con coordenadas. La intensidad representa la cantidad de reportes; no equivale a una tasa de criminalidad ni a estadísticas oficiales.';
+}
+
 function tabla(id,datos){
  const t=$(id);t.replaceChildren();
  for(const[k,v]of Object.entries(datos)){
@@ -97,44 +123,70 @@ function tabla(id,datos){
 }
 function dibujar(id,tipo,datos){
  if(!window.Chart)return;
+ if(!$(id))return;
  graficos.push(new Chart($(id),{type:tipo,data:{labels:Object.keys(datos),datasets:[{label:'Denuncias (registros)',data:Object.values(datos),backgroundColor:tipo==='line'?'#f8d9dd':['#b52432','#0b3b60','#9a6214','#456b52','#755094','#687078'],borderColor:tipo==='line'?'#b52432':'#fff',borderWidth:2,tension:.2,fill:tipo==='line'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:tipo==='doughnut',position:'bottom'}},...(tipo!=='doughnut'?{scales:{y:{beginAtZero:true,ticks:{precision:0},title:{display:true,text:'Denuncias (registros)'}}}}:{})}}));
 }
 async function cargar(){
  if(!$('filtros').reportValidity())return;
  if($('desde').value>$('hasta').value){$('dashboard-error').textContent='La fecha final debe ser igual o posterior a la inicial.';return;}
+ const edadMin=$('filtro-edad-min').value,edadMax=$('filtro-edad-max').value;
+ if(edadMin&&edadMax&&Number(edadMin)>Number(edadMax)){$('dashboard-error').textContent='La edad mínima no puede superar la edad máxima.';return;}
  const n=++numeroPeticion;
  $('dashboard-error').textContent='';$('dashboard-status').textContent='Actualizando indicadores…';
- const q=new URLSearchParams({desde:$('desde').value,hasta:$('hasta').value,tipo:$('filtro-tipo').value,categoria:$('filtro-categoria').value,subSubcategoria:$('filtro-subsubcategoria').value,departamento:$('filtro-departamento').value,provincia:$('filtro-provincia').value,distrito:$('filtro-distrito').value});
+ const q=new URLSearchParams({
+  desde:$('desde').value,hasta:$('hasta').value,tipo:$('filtro-tipo').value,categoria:$('filtro-categoria').value,
+  subSubcategoria:$('filtro-subsubcategoria').value,departamento:$('filtro-departamento').value,provincia:$('filtro-provincia').value,distrito:$('filtro-distrito').value,
+  estado:$('filtro-estado').value,modalidad:$('filtro-modalidad').value,genero:$('filtro-genero').value,edadMin,edadMax,arma:$('filtro-arma').value,
+  vehiculo:$('filtro-vehiculo').value,tipoVehiculo:$('filtro-tipo-vehiculo').value,marcaVehiculo:$('filtro-marca').value,colorVehiculo:$('filtro-color').value,franjaHoraria:$('filtro-franja').value,placaVehiculo:$('filtro-placa').value,evidencia:$('filtro-evidencia').value,coordenadas:$('filtro-coordenadas').value
+ });
  try{
   const r=await api('/api/dashboard?'+q);
   if(n!==numeroPeticion)return;
   $('k-total').textContent=r.total;$('k-atendidas').textContent=r.atendidas;$('k-pendientes').textContent=r.pendientes;$('k-promedio').textContent=r.promedioHoras===null?'Sin datos':r.promedioHoras.toLocaleString('es-PE')+' h';
+  if($('k-identificadas-genero'))$('k-identificadas-genero').textContent=r.totalIdentificadasConGenero??'—';
+  if($('k-vehiculos'))$('k-vehiculos').textContent=r.totalVehiculos??'—';
+  if($('k-homicidios-armas'))$('k-homicidios-armas').textContent=r.homicidiosConArma??'—';
   graficos.forEach(c=>c.destroy());graficos=[];
-  dibujar('chart-tipo','bar',r.porCategoria);dibujar('chart-estado','doughnut',r.porEstado);dibujar('chart-mes','line',r.porMes);dibujar('chart-modalidad','doughnut',r.porModalidad);dibujar('chart-distritos','bar',r.porDistritos);
-  tabla('tabla-tipo',r.porCategoria);tabla('tabla-estado',r.porEstado);tabla('tabla-mes',r.porMes);tabla('tabla-modalidad',r.porModalidad);tabla('tabla-distritos',r.porDistritos);
+  const charts=[
+   ['chart-tipo','bar',r.porCategoria,'tabla-tipo'],
+   ['chart-estado','doughnut',r.porEstado,'tabla-estado'],
+   ['chart-mes','line',r.porMes,'tabla-mes'],
+   ['chart-modalidad','doughnut',r.porModalidad,'tabla-modalidad'],
+   ['chart-distritos','bar',r.porDistritos,'tabla-distritos'],
+   ['chart-genero','doughnut',r.porGenero,'tabla-genero'],
+   ['chart-edad','bar',r.porEdad,'tabla-edad'],
+   ['chart-armas','doughnut',r.porArma,'tabla-armas'],
+   ['chart-tipo-vehiculo','bar',r.porTipoVehiculo,'tabla-tipo-vehiculo'],
+   ['chart-color-vehiculo','doughnut',r.porColorVehiculo,'tabla-color-vehiculo'],
+   ['chart-marca-vehiculo','bar',r.porMarcaVehiculo,'tabla-marca-vehiculo'],
+   ['chart-franja','bar',r.porFranjaHoraria,'tabla-franja']
+  ];
+  for(const [id,tipo,datos,tablaId] of charts){dibujar(id,tipo,datos||{});tabla(tablaId,datos||{});}
+  dibujar('chart-homicidios-armas','doughnut',r.homicidiosArmaDetalle||{});
+  dibujar('chart-robos-armas','doughnut',r.robosArmaDetalle||{});
+  dibujar('chart-delitos-armas','bar',r.delitosPorCategoriaConArma||{});
+  $('homicidios-armas-resumen').textContent=(r.homicidiosConArma||0)+' homicidio(s) con arma u objeto peligroso declarado, de '+(r.totalHomicidios||0)+' homicidio(s) registrados.';
+  $('robos-armas-resumen').textContent=(r.robosConArma||0)+' robo(s) con arma u objeto peligroso declarado.';
+  actualizarMapaCalor(r.mapaCalor||[]);
   guardarFiltros();
-  $('dashboard-status').textContent=(r.total===0?'No hay denuncias en este periodo.':'Indicadores actualizados.')+' Periodo: '+r.desde+' a '+r.hasta+'. Datos simulados.';
+  $('dashboard-status').textContent=(r.total===0?'No hay denuncias en este periodo.':'Indicadores actualizados.')+' Periodo: '+r.desde+' a '+r.hasta+'. Datos de demostración.';
   if(!window.Chart)$('dashboard-error').textContent='No se pudo cargar la biblioteca de gráficos. Los valores se encuentran en las tablas.';
  }catch(e){
   if(n!==numeroPeticion)return;
   $('dashboard-error').textContent=e.message;$('dashboard-status').textContent='No se pudieron actualizar los indicadores.';
   ['k-total','k-atendidas','k-pendientes','k-promedio'].forEach(id=>$(id).textContent='—');
   graficos.forEach(c=>c.destroy());graficos=[];
-  ['tabla-tipo','tabla-estado','tabla-mes','tabla-modalidad','tabla-distritos'].forEach(id=>$(id).replaceChildren());
+  ['tabla-tipo','tabla-estado','tabla-mes','tabla-modalidad','tabla-distritos','tabla-genero','tabla-edad','tabla-armas','tabla-tipo-vehiculo','tabla-color-vehiculo','tabla-marca-vehiculo','tabla-franja'].forEach(id=>$(id)?.replaceChildren());
  }
 }
 $('filtros').onsubmit=e=>{e.preventDefault();cargar();};
-$('filtro-departamento').onchange=()=>{
- actualizarProvincias();actualizarDistritos();guardarFiltros();cargar();
-};
-$('filtro-provincia').onchange=()=>{
- actualizarDistritos();guardarFiltros();cargar();
-};
+$('filtro-departamento').onchange=()=>{actualizarProvincias();actualizarDistritos();guardarFiltros();cargar();};
+$('filtro-provincia').onchange=()=>{actualizarDistritos();guardarFiltros();cargar();};
 $('filtro-distrito').onchange=()=>{guardarFiltros();cargar();};
 $('filtro-categoria').onchange=()=>{actualizarSubcategoriasDashboard();guardarFiltros();cargar();};
 $('filtro-tipo').onchange=()=>{actualizarTercerNivelDashboard();guardarFiltros();cargar();};
 $('filtro-subsubcategoria').onchange=()=>{guardarFiltros();cargar();};
-['desde','hasta'].forEach(id=>$(id).onchange=()=>{guardarFiltros();cargar();});
+['desde','hasta','filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-arma','filtro-vehiculo','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>$(id).addEventListener('change',()=>{guardarFiltros();cargar();}));
 $('restablecer').onclick=()=>{
  $('filtros').reset();localStorage.removeItem('dashboardFiltros');
  $('filtro-categoria').value='';actualizarSubcategoriasDashboard();
