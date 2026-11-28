@@ -50,9 +50,10 @@ public class ApiController {
   @RequestParam(defaultValue="")String vehiculo,@RequestParam(defaultValue="")String tipoVehiculo,
   @RequestParam(defaultValue="")String marcaVehiculo,@RequestParam(defaultValue="")String colorVehiculo,
   @RequestParam(defaultValue="")String franjaHoraria,@RequestParam(defaultValue="")String placaVehiculo,
-  @RequestParam(defaultValue="")String evidencia,@RequestParam(defaultValue="")String coordenadas){
+  @RequestParam(defaultValue="")String evidencia,@RequestParam(defaultValue="")String coordenadas,
+  @RequestParam(defaultValue="")String armaTipo){
   return dashboard.resumen(desde,hasta,tipo,departamento,provincia,distrito,categoria,subSubcategoria,
-    estado,modalidad,genero,edadMin,edadMax,arma,vehiculo,tipoVehiculo,marcaVehiculo,colorVehiculo,franjaHoraria,placaVehiculo,evidencia,coordenadas);
+    estado,modalidad,genero,edadMin,edadMax,arma,vehiculo,tipoVehiculo,marcaVehiculo,colorVehiculo,franjaHoraria,placaVehiculo,evidencia,coordenadas,armaTipo);
  }
  @GetMapping("/admin/denuncias") public List<Map<String,Object>> ultimas(){return admin.ultimas();}
  @GetMapping("/admin/buscar")

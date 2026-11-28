@@ -3,8 +3,32 @@ let graficos=[],numeroPeticion=0,catalogoUbigeo=[];
 let filtrosGuardados={};
 try{filtrosGuardados=JSON.parse(localStorage.getItem('dashboardFiltros')||'{}');}
 catch{localStorage.removeItem('dashboardFiltros');}
-['desde','hasta','filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-arma','filtro-vehiculo','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>{if(filtrosGuardados[id]&&$(id))$(id).value=filtrosGuardados[id];});
+['desde','hasta','filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-arma','filtro-tipo-arma','filtro-vehiculo','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>{if(filtrosGuardados[id]&&$(id))$(id).value=filtrosGuardados[id];});
 const camposUbicacion=['filtro-departamento','filtro-provincia','filtro-distrito'];
+
+const tiposArmaPorGrupo={
+ ARMA_FUEGO:['Pistola','Revólver','Escopeta','Rifle / fusil','Arma artesanal','Otra arma de fuego','No sé el tipo'],
+ PUNZOCORTANTE:['Cuchillo','Navaja','Machete','Tijeras','Vidrio roto','Punzón','Cúter / hoja de afeitar','Otro objeto punzocortante','No sé el tipo']
+};
+const camposVehiculo=['filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa'];
+function actualizarFiltroArma(seleccion=''){
+ const opciones=tiposArmaPorGrupo[$('filtro-arma').value]||[];
+ const select=$('filtro-tipo-arma'),grupo=$('grupo-filtro-tipo-arma');
+ select.replaceChildren(new Option('Todos los tipos',''));
+ opciones.forEach(tipo=>select.add(new Option(tipo,tipo)));
+ select.value=opciones.includes(seleccion)?seleccion:'';
+ select.disabled=!opciones.length;grupo.hidden=!opciones.length;
+}
+function actualizarFiltroVehiculo(){
+ const activo=$('filtro-vehiculo').value==='SI';
+ camposVehiculo.forEach(id=>{
+  const control=$(id);
+  control.closest('[data-vehiculo-dependiente]').hidden=!activo;
+  control.disabled=!activo;
+  if(!activo)control.value='';
+ });
+}
+
 let catalogoDelitos=[];
 const normalizarUbigeo=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-PE').replace(/[^a-z0-9]/g,'');
 function llenarSelect(id,valores,seleccion,etiqueta){
@@ -38,7 +62,7 @@ function actualizarJerarquia(){
  $('filtro-distrito').disabled=!departamento||!provincia;
 }
 function guardarFiltros(){
- const v={};['desde','hasta','filtro-categoria','filtro-tipo','filtro-subsubcategoria',...camposUbicacion,'filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-arma','filtro-vehiculo','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>v[id]=$(id).value);
+ const v={};['desde','hasta','filtro-categoria','filtro-tipo','filtro-subsubcategoria',...camposUbicacion,'filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-arma','filtro-tipo-arma','filtro-vehiculo','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>v[id]=$(id).value);
  localStorage.setItem('dashboardFiltros',JSON.stringify(v));
 }
 function cargarCategorias(){
@@ -80,6 +104,8 @@ async function iniciar(){
   if(catalogoDelitos.length!==15)throw new Error('El catálogo de delitos está incompleto.');
   cargarCategorias();
   inicializarUbicaciones();
+  actualizarFiltroArma(filtrosGuardados['filtro-tipo-arma']||'');
+  actualizarFiltroVehiculo();
   guardarFiltros();
   await cargar();
  }catch(e){
@@ -137,7 +163,7 @@ async function cargar(){
  const q=new URLSearchParams({
   desde:$('desde').value,hasta:$('hasta').value,tipo:$('filtro-tipo').value,categoria:$('filtro-categoria').value,
   subSubcategoria:$('filtro-subsubcategoria').value,departamento:$('filtro-departamento').value,provincia:$('filtro-provincia').value,distrito:$('filtro-distrito').value,
-  estado:$('filtro-estado').value,modalidad:$('filtro-modalidad').value,genero:$('filtro-genero').value,edadMin,edadMax,arma:$('filtro-arma').value,
+  estado:$('filtro-estado').value,modalidad:$('filtro-modalidad').value,genero:$('filtro-genero').value,edadMin,edadMax,arma:$('filtro-arma').value,armaTipo:$('filtro-tipo-arma').disabled?'':$('filtro-tipo-arma').value,
   vehiculo:$('filtro-vehiculo').value,tipoVehiculo:$('filtro-tipo-vehiculo').value,marcaVehiculo:$('filtro-marca').value,colorVehiculo:$('filtro-color').value,franjaHoraria:$('filtro-franja').value,placaVehiculo:$('filtro-placa').value,evidencia:$('filtro-evidencia').value,coordenadas:$('filtro-coordenadas').value
  });
  try{
@@ -187,9 +213,12 @@ $('filtro-distrito').onchange=()=>{guardarFiltros();cargar();};
 $('filtro-categoria').onchange=()=>{actualizarSubcategoriasDashboard();guardarFiltros();cargar();};
 $('filtro-tipo').onchange=()=>{actualizarTercerNivelDashboard();guardarFiltros();cargar();};
 $('filtro-subsubcategoria').onchange=()=>{guardarFiltros();cargar();};
-['desde','hasta','filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-arma','filtro-vehiculo','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>$(id).addEventListener('change',()=>{guardarFiltros();cargar();}));
+$('filtro-arma').addEventListener('change',()=>{actualizarFiltroArma();guardarFiltros();cargar();});
+$('filtro-vehiculo').addEventListener('change',()=>{actualizarFiltroVehiculo();guardarFiltros();cargar();});
+['desde','hasta','filtro-estado','filtro-modalidad','filtro-genero','filtro-edad-min','filtro-edad-max','filtro-tipo-arma','filtro-tipo-vehiculo','filtro-marca','filtro-color','filtro-placa','filtro-evidencia','filtro-coordenadas','filtro-franja'].forEach(id=>$(id).addEventListener('change',()=>{guardarFiltros();cargar();}));
 $('restablecer').onclick=()=>{
  $('filtros').reset();localStorage.removeItem('dashboardFiltros');
+ actualizarFiltroArma();actualizarFiltroVehiculo();
  $('filtro-categoria').value='';actualizarSubcategoriasDashboard();
  llenarSelect('filtro-departamento',catalogoUbigeo.map(d=>d.nombre),'','Todos');
  actualizarProvincias();actualizarDistritos();actualizarJerarquia();
