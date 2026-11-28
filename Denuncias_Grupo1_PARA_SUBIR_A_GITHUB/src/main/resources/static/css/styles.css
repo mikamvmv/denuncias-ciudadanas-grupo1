@@ -181,3 +181,17 @@ body.contrast .selection-description{background:#111!important;color:#fff!import
 .heatmap-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;color:#374151;font-size:.9rem}
 .heatmap-gradient{height:13px;flex:1;min-width:150px;max-width:420px;border-radius:999px;border:1px solid #b7a9a0;background:linear-gradient(90deg,#fff176 0%,#ffca28 25%,#ff9800 50%,#e53935 75%,#8e0000 100%);box-shadow:0 1px 3px #0002}
 .heatmap-map{overflow:hidden}
+
+
+/* Optional analytics, only on public information pages. */
+.analytics-consent-banner{
+ position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+ z-index:100000;width:min(680px,calc(100% - 32px));max-height:80vh;overflow:auto;
+ background:#fff;color:#1f2937;border:2px solid #b8c1cc;border-radius:12px;
+ box-shadow:0 8px 32px #0004;padding:16px 20px;
+}
+.analytics-consent-banner p{margin:0 0 12px;font-size:0.95rem;line-height:1.6}
+.analytics-consent-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.analytics-preferences-link{border:0;background:transparent;color:inherit;text-decoration:underline;padding:2px;cursor:pointer}
+body.contrast .analytics-consent-banner{background:#121212;color:#fff;border-color:#ffe66b}
+@media(max-width:540px){.analytics-consent-actions>.btn{flex:1}}
