@@ -22,12 +22,12 @@ public class DashboardService {
   return resumen(desde,hasta,tipo,departamento,provincia,distrito,"","");
  }
  public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo,String departamento,String provincia,String distrito,String categoria,String subSubcategoria){
-  return resumen(desde,hasta,tipo,departamento,provincia,distrito,categoria,subSubcategoria,"","","",null,null,"","","","","","","","","");
+  return resumen(desde,hasta,tipo,departamento,provincia,distrito,categoria,subSubcategoria,"","","",null,null,"","","","","","","","","","");
  }
 
  public Map<String,Object> resumen(LocalDate desde,LocalDate hasta,String tipo,String departamento,String provincia,String distrito,
    String categoria,String subSubcategoria,String estado,String modalidad,String genero,Integer edadMin,Integer edadMax,
-   String arma,String vehiculo,String tipoVehiculo,String marcaVehiculo,String colorVehiculo,String franjaHoraria,String placaVehiculo,String evidencia,String coordenadas){
+   String arma,String vehiculo,String tipoVehiculo,String marcaVehiculo,String colorVehiculo,String franjaHoraria,String placaVehiculo,String evidencia,String coordenadas,String armaTipo){
   if(hasta.isBefore(desde))throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
   if(desde.plusYears(5).isBefore(hasta))throw new IllegalArgumentException("Seleccione un periodo de hasta 5 años.");
   if(edadMin!=null&&(edadMin<1||edadMin>120)||edadMax!=null&&(edadMax<1||edadMax>120))
@@ -35,7 +35,7 @@ public class DashboardService {
   if(edadMin!=null&&edadMax!=null&&edadMin>edadMax)throw new IllegalArgumentException("La edad mínima no puede superar la edad máxima.");
 
   String fTipo=val(tipo),fCategoria=val(categoria),fDetalle=val(subSubcategoria),fEstado=val(estado),fModalidad=val(modalidad);
-  String fGenero=val(genero),fArma=val(arma),fVehiculo=val(vehiculo),fTipoVehiculo=val(tipoVehiculo);
+  String fGenero=val(genero),fArma=val(arma),fArmaTipo=val(armaTipo),fVehiculo=val(vehiculo),fTipoVehiculo=val(tipoVehiculo);
   String fMarca=val(marcaVehiculo),fColor=val(colorVehiculo),fFranja=val(franjaHoraria),fPlaca=val(placaVehiculo),fEvidencia=val(evidencia),fCoordenadas=val(coordenadas);
   String dep=val(departamento),prov=val(provincia),dist=val(distrito);
 
@@ -57,6 +57,7 @@ public class DashboardService {
    .filter(d->edadMin==null||d.edad!=null&&d.edad>=edadMin)
    .filter(d->edadMax==null||d.edad!=null&&d.edad<=edadMax)
    .filter(d->fArma.isBlank()||fArma.equals(armaCodigo(d)))
+   .filter(d->fArmaTipo.isBlank()||fArmaTipo.equalsIgnoreCase(tipoArma(d)))
    .filter(d->fVehiculo.isBlank()||("SI".equals(fVehiculo)==(d.idVehiculo!=null)))
    .filter(d->fTipoVehiculo.isBlank()||coincideTexto(fTipoVehiculo,vehiculos.get(d.idVehiculo)==null?null:vehiculos.get(d.idVehiculo).tipo))
    .filter(d->fMarca.isBlank()||coincideTexto(fMarca,vehiculos.get(d.idVehiculo)==null?null:vehiculos.get(d.idVehiculo).marca))
@@ -155,6 +156,15 @@ public class DashboardService {
   if(x.contains("otro objeto"))return "Otro objeto peligroso";
   if(x.matches("(?i)^no\\.?$"))return "No se utilizó";
   return "No indicado";
+ }
+ /** Extraer únicamente la respuesta explícita al tipo de arma en los detalles complementarios. */
+ private String tipoArma(Denuncia d){
+  String texto=Objects.toString(d.descripcion,"");
+  int inicio=texto.toLowerCase(Locale.ROOT).indexOf("detalles complementarios");
+  if(inicio<0)return "";
+  texto=texto.substring(inicio);
+  Matcher m=Pattern.compile("(?im)^\\s*Tipo de arma u objeto peligroso\\s*:\\s*([^\\r\\n]+)").matcher(texto);
+  return m.find()?m.group(1).trim():"";
  }
  private String armaCodigo(Denuncia d){
   return switch(armaCategoria(d)){case "Arma de fuego"->"ARMA_FUEGO";case "Objeto punzocortante"->"PUNZOCORTANTE";case "Otro objeto peligroso"->"OTRO";case "No se utilizó"->"NO";default->"NO_INDICADO";};
