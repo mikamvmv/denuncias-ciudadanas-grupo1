@@ -1,30 +1,19 @@
-# Google Analytics 4 (GA4) — integración
+# Google Analytics 4: medición automática y sin aviso emergente
 
 - Flujo web: **Registro Ciudadano**
-- Dominio: `https://denuncias-web-production.up.railway.app`
-- ID de medición: `G-XM5NKWSHNC`
-- Contenedor de Google Tag Manager mostrado en la captura: `GTM-MV2XFWVB`
+- ID: `G-XM5NKWSHNC`
+- Sitio: `https://denuncias-web-production.up.railway.app`
+- El contenedor `GTM-MV2XFWVB` aparece en las capturas, pero no se carga a la vez para evitar duplicar eventos.
 
-## Implementación
-Se usa **gtag.js directamente con el ID de medición GA4**. El contenedor de Tag Manager no se carga por separado, para evitar duplicar pageviews; si más adelante se prefiere GTM, primero hay que configurar una etiqueta GA4 en ese contenedor y sustituir la carga directa.
+El script de GA4 se carga **automáticamente**, sin modal ni botones que soliciten al visitante aceptar o rechazar. Está configurado con **Consent Mode**, con `analytics_storage`, `ad_storage`, `ad_user_data` y `ad_personalization` en `denied`. Eso significa que **no se habilitan cookies de Analytics**; Google puede recibir señales de medición sin cookies y el panel de GA4 puede presentar datos limitados o modelados.
 
-La biblioteca de Google se añade **únicamente después de que la persona acepta las estadísticas opcionales**. El consentimiento puede restablecerse desde «Preferencias de estadísticas» en el pie de las páginas informativas.
+Solo se registra `page_view` de las rutas informativas `/`, `/inicio`, `/acceso` y `/modalidad`. Se utiliza una URL reducida al dominio y ruta, sin consultas, fragmentos ni referentes. No se miden las rutas de denuncia, confirmación, identificación, verificación, ni las páginas administrativas. Tampoco se envían nombres, DNI, correo, edad, género, descripción de hechos, ubicación exacta ni códigos de denuncia.
 
-El único evento enviado es `page_view`, con `page_location` reducido al origen y la ruta pública, sin parámetros de URL ni fragmentos. Se desactivan las señales de publicidad.
+No presenta aviso interactivo, pero el titular del sitio debe mantener **información transparente sobre medición de visitas** en su política de privacidad y revisar el cumplimiento de la normativa peruana de datos personales antes de poner el sitio a disposición de usuarios reales.
 
-### Páginas medidas
-- `/`
-- `/acceso`
-- `/inicio`
-- `/modalidad`
-
-Las rutas de **formulario, identificación, verificación, confirmación y administración no cargan Analytics**, aunque el JavaScript común exista en la plantilla. Tampoco se envían nombre, DNI, correo, género, edad, contenido del incidente, coordenadas, códigos de seguimiento o claves de sesión.
-
-## Verificar instalación
-1. Esperar a que el despliegue de Railway termine y el servicio esté operativo.
-2. Abrir `/inicio` en una ventana privada sin bloqueador de anuncios, aceptar las estadísticas y recargar.
-3. En Google Analytics > Informes > En tiempo real, comprobar que haya una visita (puede tardar unos minutos).
-4. También se puede abrir la pestaña de red del navegador y verificar una solicitud a `gtag/js?id=G-XM5NKWSHNC`, solo después de aceptar.
-5. Si Google Analytics muestra «La recogida de datos no está activada», comprobar que el dominio indicado pertenezca al flujo web correcto. La opción «Probar instalación» sirve de diagnóstico, pero puede no detectar etiquetas que requieren consentimiento hasta que se acepte.
-
-**Privacidad:** no utilizar Analytics para medir los datos del formulario o las denuncias. La plataforma es académica; las políticas de privacidad de un despliegue público deben reflejar el uso de cookies y estadísticas.
+## Prueba
+1. Esperar a que Railway indique **Online**.
+2. Abrir `https://denuncias-web-production.up.railway.app/inicio`.
+3. En la pestaña Red del navegador comprobar `gtag/js?id=G-XM5NKWSHNC` automáticamente, sin pulsar botones.
+4. En GA4 ir a Tiempo real o a Tag Assistant para revisar la actividad; con almacenamiento denegado la disponibilidad de resultados puede variar.
+5. Verificar que **no** se cargue Analytics al navegar a `/formulario`, `/identificacion` o `/personal/dashboard`.
