@@ -17,9 +17,9 @@
  */
 (() => {
   const MEASUREMENT_ID = 'G-XM5NKWSHNC';
-  const PUBLIC_PATHS = new Set(['/', '/inicio', '/modalidad']);
+  const CITIZEN_PATHS = new Set(['/', '/inicio', '/modalidad', '/identificacion', '/verificacion-demo', '/formulario', '/confirmacion']);
 
-  if (!PUBLIC_PATHS.has(window.location.pathname) || window.__registroCiudadanoGA4) {
+  if (!CITIZEN_PATHS.has(window.location.pathname) || window.__registroCiudadanoGA4) {
     return;
   }
   window.__registroCiudadanoGA4 = true;
