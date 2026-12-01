@@ -1,8 +1,8 @@
 'use strict';
 /**
  * GA4 is loaded automatically for non-sensitive informational routes.
- * Consent Mode denies all storage and personalization; Google may receive
- * anonymous, cookieless measurement pings without setting analytics cookies.
+ * GA4 first-party analytics storage is enabled for realtime reporting.
+ * Advertising storage, signals and personalization remain disabled.
  * Never collect incident details, identities, dashboard activity, URL queries
  * or referrer paths. Uses GA4 only (not GTM simultaneously).
  */
@@ -15,17 +15,14 @@
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
 
-  // Consent default is set BEFORE the config/event commands.
-  // No cookies, personalized advertising, or storage without actual consent.
+  // Standard first-party GA4 analytics storage supports Realtime visitors and
+  // sessions. Advertising cookies, ad user data and personalization stay off.
+  // Site owner must provide a privacy notice and ensure lawful cookie use.
   window.gtag('consent', 'default', {
-    analytics_storage: 'denied',
+    analytics_storage: 'granted',
     ad_storage: 'denied',
     ad_user_data: 'denied',
-    ad_personalization: 'denied',
-    functionality_storage: 'denied',
-    personalization_storage: 'denied',
-    security_storage: 'denied',
-    wait_for_update: 0
+    ad_personalization: 'denied'
   });
   window.gtag('set', {
     allow_google_signals: false,
