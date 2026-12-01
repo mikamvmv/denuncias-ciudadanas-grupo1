@@ -1,19 +1,33 @@
-# Google Analytics 4: medición automática y sin aviso emergente
+# Google Analytics 4 — integración invisible y eventos
 
-- Flujo web: **Registro Ciudadano**
-- ID: `G-XM5NKWSHNC`
-- Sitio: `https://denuncias-web-production.up.railway.app`
-- El contenedor `GTM-MV2XFWVB` aparece en las capturas, pero no se carga a la vez para evitar duplicar eventos.
+**Flujo:** Registro Ciudadano  
+**ID de medición:** `G-XM5NKWSHNC`
 
-El script de GA4 se carga **automáticamente**, sin modal ni botones que soliciten al visitante aceptar o rechazar. Está configurado con **Consent Mode**, con `analytics_storage`, `ad_storage`, `ad_user_data` y `ad_personalization` en `denied`. Eso significa que **no se habilitan cookies de Analytics**; Google puede recibir señales de medición sin cookies y el panel de GA4 puede presentar datos limitados o modelados.
+La integración no introduce banners, formularios, botones ni gráficos nuevos en la interfaz. Se carga automáticamente por la plantilla compartida. Se usa GA4 directamente mediante `gtag.js`; no se carga simultáneamente el contenedor GTM `GTM-MV2XFWVB`.
 
-Solo se registra `page_view` de las rutas informativas `/`, `/inicio`, `/acceso` y `/modalidad`. Se utiliza una URL reducida al dominio y ruta, sin consultas, fragmentos ni referentes. No se miden las rutas de denuncia, confirmación, identificación, verificación, ni las páginas administrativas. Tampoco se envían nombres, DNI, correo, edad, género, descripción de hechos, ubicación exacta ni códigos de denuncia.
+## Eventos enviados
 
-No presenta aviso interactivo, pero el titular del sitio debe mantener **información transparente sobre medición de visitas** en su política de privacidad y revisar el cumplimiento de la normativa peruana de datos personales antes de poner el sitio a disposición de usuarios reales.
+| Evento | Significado | Parámetros |
+|---|---|---|
+| `page_view` | Visita a una página informativa | URL reducida al dominio y ruta, sin consultas ni fragmentos |
+| `ui_click` | Clic en enlace o botón de página informativa | `click_area` (navigation/content/footer/accessibility/other), `click_action` (acción predefinida), `click_kind` (link/button) |
 
-## Prueba
-1. Esperar a que Railway indique **Online**.
-2. Abrir `https://denuncias-web-production.up.railway.app/inicio`.
-3. En la pestaña Red del navegador comprobar `gtag/js?id=G-XM5NKWSHNC` automáticamente, sin pulsar botones.
-4. En GA4 ir a Tiempo real o a Tag Assistant para revisar la actividad; con almacenamiento denegado la disponibilidad de resultados puede variar.
-5. Verificar que **no** se cargue Analytics al navegar a `/formulario`, `/identificacion` o `/personal/dashboard`.
+Las métricas de **usuarios activos**, sesiones y vistas corresponden a los informes nativos de GA4. No se inventan ni calculan usuarios a partir de clics. Como el sitio mantiene Consent Mode con `analytics_storage='denied'` para no activar cookies, algunas métricas sobre usuarios o sesiones pueden ser limitadas o modeladas.
+
+## Alcance y privacidad
+
+Se registra actividad únicamente en `/`, `/inicio`, `/acceso` y `/modalidad`. Los clics para iniciar una denuncia se contabilizan como interacción de navegación **sin hacer seguimiento a lo que se escribe o envía después**.
+
+Las rutas de formulario, identificación, verificación, confirmación y administración no envían eventos. Tampoco se envían nombres, DNI, género, edad, direcciones, coordenadas, contenidos de denuncias, códigos de seguimiento, valores de formularios, textos visibles o parámetros de enlaces.
+
+No existe modificación visual de la aplicación ni consulta al visitante. El operador debe mantener su política de privacidad actualizada con información sobre la medición.
+
+## Comprobación
+
+1. Confirmar que Railway esté en línea con el commit más reciente.
+2. Entrar a `https://denuncias-web-production.up.railway.app/inicio` y hacer clic en «Registrar denuncia» u otro enlace.
+3. En las herramientas de desarrollador del navegador, pestaña Red, comprobar la carga de `gtag/js?id=G-XM5NKWSHNC` y las solicitudes GA4 (si el navegador no las bloquea).
+4. En Google Analytics > Informes > Tiempo real / Eventos, verificar `page_view` y `ui_click`. Los informes pueden tardar en procesar los eventos.
+5. Para analizar `click_area`, `click_action` y `click_kind` en informes, registrar cada parámetro como **dimensión personalizada de evento** en GA4 > Administrar > Definiciones personalizadas. Los recuentos básicos de `ui_click` no requieren nuevas dimensiones.
+
+**Limitación de verificación:** la existencia de eventos en código no confirma su recepción en la propiedad de Analytics; requiere inspección del despliegue y del panel de GA4.
