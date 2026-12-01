@@ -9,7 +9,7 @@
 
 Se utiliza la etiqueta oficial de Google Analytics 4 desde el Frontend, siguiendo el ejemplo de la página 6 de la guía. La biblioteca `gtag.js` se carga de forma asíncrona y los eventos se envían al identificador de medición indicado.
 
-La instrumentación se limita a las páginas informativas públicas `/`, `/inicio` y `/modalidad`. No se instrumentan las pantallas de identidad, formularios, confirmación, administración o dashboard.
+La instrumentación se limita a las páginas informativas públicas `/`, `/inicio` y `/modalidad`. Se instrumenta la navegación ciudadana sin leer formularios; se excluyen inicio de sesión y administración.
 
 ### Eventos del Frontend
 
@@ -26,7 +26,7 @@ GA4 calcula las métricas de usuarios activos y sesiones a partir de las visitas
 
 - No se envían nombres, DNI, correo, teléfonos, placas, valores de campos ni descripciones de denuncias.
 - No se envían parámetros de URL ni fragmentos.
-- No se recopila actividad en las pantallas de identidad, denuncia, confirmación o administración.
+- No se recopilan campos ni contenido de las pantallas de identidad, denuncia o confirmación. Se excluyen por completo el inicio de sesión y las pantallas de administración.
 - El almacenamiento y las señales publicitarias permanecen desactivados.
 - El almacenamiento analítico está habilitado para que GA4 pueda medir sesiones y usuarios. El responsable debe informar a los visitantes y cumplir la Ley N.º 29733 y las reglas aplicables a cookies y datos personales. Para pruebas de clase, utilizar datos ficticios y autorización de los participantes.
 
