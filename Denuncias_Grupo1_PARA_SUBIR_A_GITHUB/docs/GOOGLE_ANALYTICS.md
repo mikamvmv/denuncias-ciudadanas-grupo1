@@ -9,13 +9,13 @@
 
 Se utiliza la etiqueta oficial de Google Analytics 4 desde el Frontend, siguiendo el ejemplo de la página 6 de la guía. La biblioteca `gtag.js` se carga de forma asíncrona y los eventos se envían al identificador de medición indicado.
 
-La instrumentación se limita a las páginas informativas públicas `/`, `/inicio` y `/modalidad`. Se instrumenta la navegación ciudadana sin leer formularios; se excluyen inicio de sesión y administración.
+La instrumentación cubre el recorrido ciudadano: `/`, `/inicio`, `/modalidad`, `/identificacion`, `/verificacion-demo`, `/formulario` y `/confirmacion`. Se registran vistas y acciones genéricas, pero nunca se leen ni envían los datos escritos en los formularios. Se excluyen el inicio de sesión y todas las pantallas de administración.
 
 ### Eventos del Frontend
 
 | Evento | Qué representa | Parámetros no personales |
 |---|---|---|
-| `page_view` | Visita a una página pública | ubicación sin query string, título genérico |
+| `page_view` | Visita a una página del recorrido ciudadano | ubicación sin query string, título genérico |
 | `ui_click` | Clic en un botón o enlace | zona y tipo de control |
 | `navigation` | Navegación mediante enlace | destino agrupado |
 | `frontend_error` | Error JavaScript o promesa rechazada | tipo general de error |
@@ -27,7 +27,7 @@ GA4 calcula las métricas de usuarios activos y sesiones a partir de las visitas
 - No se envían nombres, DNI, correo, teléfonos, placas, valores de campos ni descripciones de denuncias.
 - No se envían parámetros de URL ni fragmentos.
 - No se recopilan campos ni contenido de las pantallas de identidad, denuncia o confirmación. Se excluyen por completo el inicio de sesión y las pantallas de administración.
-- El almacenamiento y las señales publicitarias permanecen desactivados.
+- El almacenamiento publicitario y las señales de publicidad permanecen desactivados.
 - El almacenamiento analítico está habilitado para que GA4 pueda medir sesiones y usuarios. El responsable debe informar a los visitantes y cumplir la Ley N.º 29733 y las reglas aplicables a cookies y datos personales. Para pruebas de clase, utilizar datos ficticios y autorización de los participantes.
 
 ## Verificación de recepción
