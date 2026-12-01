@@ -1,32 +1,48 @@
-# Google Analytics 4: visitas, usuarios activos y clics
+# Google Analytics 4 y analítica del Frontend
 
-**Flujo:** Registro Ciudadano  
-**ID:** `G-XM5NKWSHNC`  
-**Sitio:** `https://denuncias-web-production.up.railway.app`
+**Guía de referencia:** UPN, COMP1302, Guía de Práctica de Campo N.º 15, secciones 5.1 y 8.1.  
+**Flujo web:** Registro Ciudadano  
+**ID de medición GA4:** `G-XM5NKWSHNC`  
+**URL:** `https://denuncias-web-production.up.railway.app`
 
-## Corrección del registro de datos
+## Qué se implementa
 
-La versión anterior tenía `analytics_storage='denied'` de forma permanente. Eso permite enviar señales sin cookies, pero esas señales no se muestran como visitas/usuarios/eventos normales en Tiempo real. Se corrigió configurando `analytics_storage='granted'` para que GA4 pueda almacenar identificadores analíticos de primera parte y medir sesiones y usuarios activos.
+Se utiliza la etiqueta oficial de Google Analytics 4 desde el Frontend, siguiendo el ejemplo de la página 6 de la guía. La biblioteca `gtag.js` se carga de forma asíncrona y los eventos se envían al identificador de medición indicado.
 
-**Publicidad continúa desactivada**: `ad_storage`, `ad_user_data` y `ad_personalization` permanecen en `denied`, además de `allow_google_signals=false` y `allow_ad_personalization_signals=false`.
+La instrumentación se limita a las páginas informativas públicas `/`, `/inicio` y `/modalidad`. No se instrumentan las pantallas de identidad, formularios, confirmación, administración o dashboard.
 
-Esto no modifica la interfaz ni añade avisos, preguntas, botones o gráficos. **Advertencia:** al usar almacenamiento analítico sin un aviso interactivo, el responsable del sitio debe evaluar la base legal aplicable en Perú e informar claramente sobre cookies y tratamiento de datos; esta implementación técnica no sustituye ese cumplimiento.
+### Eventos del Frontend
 
-## Eventos y métricas
+| Evento | Qué representa | Parámetros no personales |
+|---|---|---|
+| `page_view` | Visita a una página pública | ubicación sin query string, título genérico |
+| `ui_click` | Clic en un botón o enlace | zona y tipo de control |
+| `navigation` | Navegación mediante enlace | destino agrupado |
+| `frontend_error` | Error JavaScript o promesa rechazada | tipo general de error |
 
-- `page_view`: páginas informativas visitadas.
-- `ui_click`: clics en enlaces y botones de las páginas informativas, con parámetros generales `click_area`, `click_action`, `click_kind`.
-- Usuarios activos y sesiones: métricas calculadas por GA4, no eventos ficticios.
+GA4 calcula las métricas de usuarios activos y sesiones a partir de las visitas y la actividad. No se deben fabricar eventos para simular usuarios activos.
 
-Solo se miden las páginas `/`, `/inicio`, `/acceso`, `/modalidad`. No hay tracking de formularios, identidad, denuncia, confirmación ni administración. No se transfieren nombre, DNI, códigos, valores de campos, descripción de casos o parámetros de URL.
+## Privacidad
 
-## Comprobación real
+- No se envían nombres, DNI, correo, teléfonos, placas, valores de campos ni descripciones de denuncias.
+- No se envían parámetros de URL ni fragmentos.
+- No se recopila actividad en las pantallas de identidad, denuncia, confirmación o administración.
+- El almacenamiento y las señales publicitarias permanecen desactivados.
+- El almacenamiento analítico está habilitado para que GA4 pueda medir sesiones y usuarios. El responsable debe informar a los visitantes y cumplir la Ley N.º 29733 y las reglas aplicables a cookies y datos personales. Para pruebas de clase, utilizar datos ficticios y autorización de los participantes.
 
-1. Asegurarse de que Railway finalizó el despliegue.
-2. En una ventana privada del navegador **sin bloqueador de rastreadores**, abrir `https://denuncias-web-production.up.railway.app/inicio` y hacer clic en «Registrar denuncia».
-3. En pestaña **Red** de las herramientas de desarrollador buscar `gtag/js?id=G-XM5NKWSHNC` y `collect`. En solicitudes de `collect` confirmar `tid=G-XM5NKWSHNC` y eventos `page_view` y `ui_click`.
-4. En la propiedad correcta de Google Analytics > Informes > **Tiempo real**, observar visitas dentro de los últimos 30 minutos.
-5. Si sigue sin llegar, comprobar bloqueadores, filtros de tráfico interno/desarrollador y que Google Analytics esté asociado al flujo web correcto.
-6. Para usar `click_action`, `click_area` y `click_kind` como dimensiones de informes, registrarlos en **Administrador > Definiciones personalizadas** de GA4.
+## Verificación de recepción
 
-No se pueden recuperar retroactivamente los eventos que no fueron reportados antes de esta corrección.
+1. Confirmar que Railway terminó el despliegue de la rama integrada en producción.
+2. Abrir una ventana privada sin bloqueadores de rastreo y entrar a `https://denuncias-web-production.up.railway.app/inicio`.
+3. Abrir las herramientas del navegador: **Inspeccionar > Red (Network)**. Activar «Preservar registro» y filtrar por `gtag/js` o `collect`.
+4. Debe aparecer la carga de `https://www.googletagmanager.com/gtag/js?id=G-XM5NKWSHNC`. Después, las solicitudes de recopilación deben incluir `tid=G-XM5NKWSHNC` y eventos como `page_view` y `ui_click`.
+5. Hacer clic en «Registrar denuncia» desde Inicio. Debe registrarse `ui_click` y `navigation`.
+6. En GA4, seleccionar la propiedad «denuncias» y el flujo «Registro Ciudadano». Abrir **Informes > Tiempo real** y revisar la actividad de los últimos 30 minutos.
+7. Si Network muestra solicitudes de recopilación correctas pero Tiempo real sigue vacío, revisar que se esté viendo la propiedad/flujo con ese ID, los filtros de tráfico interno/desarrollador y los bloqueadores del navegador. La recepción puede tardar unos minutos.
+8. Para analizar los parámetros de clic y navegación en informes personalizados, registrar `click_area`, `click_kind` y `navigation_target` como dimensiones personalizadas en **Administrador > Definiciones personalizadas**.
+
+No se recuperan retroactivamente eventos anteriores a la instalación o a una corrección.
+
+## Alcance frente a la práctica completa
+
+GA4 es la alternativa Cloud para analítica del navegador descrita en la guía. No sustituye los registros nativos del servidor (Access LOG y Error LOG), los eventos del Backend ni el LOG del SGBD. La guía también solicita una alternativa propia con API receptora, repositorio normalizado (CSV/JSONL o base de datos), procesamiento y dashboard. Esos componentes deben implementarse y evidenciarse por separado; no se deben presentar los eventos de GA4 como si fueran registros de las cuatro fuentes.
