@@ -108,6 +108,7 @@ async function iniciar(){
   actualizarFiltroVehiculo();
   guardarFiltros();
   await cargar();
+  await cargarTelemetriaAdmin();
  }catch(e){
   $('dashboard-error').textContent='No se pudo cargar el catálogo de ubicaciones: '+e.message;
   $('dashboard-status').textContent='No se pudieron inicializar los filtros.';
@@ -153,6 +154,54 @@ function dibujar(id,tipo,datos){
  if(!$(id))return;
  graficos.push(new Chart($(id),{type:tipo,data:{labels:Object.keys(datos),datasets:[{label:'Denuncias (registros)',data:Object.values(datos),backgroundColor:tipo==='line'?'#f8d9dd':['#b52432','#0b3b60','#9a6214','#456b52','#755094','#687078'],borderColor:tipo==='line'?'#b52432':'#fff',borderWidth:2,tension:.2,fill:tipo==='line'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:tipo==='doughnut',position:'bottom'}},...(tipo!=='doughnut'?{scales:{y:{beginAtZero:true,ticks:{precision:0},title:{display:true,text:'Denuncias (registros)'}}}}:{})}}));
 }
+
+async function cargarTelemetriaAdmin(){
+ const panel=$('telemetria-admin');
+ if(!panel)return;
+ $('telemetria-status').textContent='Consultando eventos del sistema…';
+ $('telemetria-error').textContent='';
+ try{
+  const r=await api('/api/admin/telemetria/resumen');
+  const origen=r.porOrigen||{},eventos=r.porEvento||{};
+  $('telemetria-total').textContent=Number(r.totalEventos||0).toLocaleString('es-PE');
+  $('telemetria-hoy').textContent=Number(r.eventosHoy||0).toLocaleString('es-PE');
+  $('telemetria-frontend').textContent=Number(origen.frontend||0).toLocaleString('es-PE');
+  $('telemetria-backend').textContent=Number(origen.backend||0).toLocaleString('es-PE');
+  $('telemetria-errores').textContent=(Number(eventos.api_error||0)+Number(eventos.frontend_error||0)).toLocaleString('es-PE');
+
+  const cuerpo=$('tabla-telemetria');
+  cuerpo.replaceChildren();
+  const recientes=r.ultimosEventos||[];
+  if(!recientes.length){
+   const fila=document.createElement('tr'),celda=document.createElement('td');
+   celda.colSpan=5;celda.textContent='Todavía no hay eventos registrados.';
+   fila.append(celda);cuerpo.append(fila);
+  }else{
+   for(const evento of recientes){
+    const fila=document.createElement('tr');
+    const fecha=evento.fecha?new Date(evento.fecha).toLocaleString('es-PE'):'—';
+    const grupo=[evento.pagina,evento.recurso].filter(Boolean).join(' · ')||'—';
+    [fecha,evento.evento||'—',evento.origen||'—',grupo,evento.resultado||'—'].forEach(valor=>{
+     const celda=document.createElement('td');
+     celda.textContent=String(valor);
+     fila.append(celda);
+    });
+    cuerpo.append(fila);
+   }
+  }
+  $('telemetria-status').textContent='Resumen actualizado. Se muestran como máximo los últimos 20 eventos.';
+ }catch(error){
+  $('telemetria-status').textContent='No se pudo consultar la telemetría.';
+  $('telemetria-error').textContent='Verifica que la base de datos esté disponible y que tu cuenta tenga rol de administrador.';
+  $('telemetria-total').textContent='—';
+  $('telemetria-hoy').textContent='—';
+  $('telemetria-frontend').textContent='—';
+  $('telemetria-backend').textContent='—';
+  $('telemetria-errores').textContent='—';
+  $('tabla-telemetria').replaceChildren();
+ }
+}
+
 async function cargar(){
  if(!$('filtros').reportValidity())return;
  if($('desde').value>$('hasta').value){$('dashboard-error').textContent='La fecha final debe ser igual o posterior a la inicial.';return;}
@@ -207,6 +256,7 @@ async function cargar(){
  }
 }
 $('filtros').onsubmit=e=>{e.preventDefault();cargar();};
+$('actualizar-telemetria')?.addEventListener('click',cargarTelemetriaAdmin);
 $('filtro-departamento').onchange=()=>{actualizarProvincias();actualizarDistritos();guardarFiltros();cargar();};
 $('filtro-provincia').onchange=()=>{actualizarDistritos();guardarFiltros();cargar();};
 $('filtro-distrito').onchange=()=>{guardarFiltros();cargar();};
