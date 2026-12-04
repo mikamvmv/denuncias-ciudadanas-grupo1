@@ -22,13 +22,16 @@ public class ApiController {
  private final CatalogoDelitos catalogo;
  private final AdministracionService admin;
  private final JdbcTemplate jdbc;
- public ApiController(DenunciaService s,DashboardService d,AdministracionService a,JdbcTemplate jdbc,CatalogoDelitos c){service=s;dashboard=d;admin=a;this.jdbc=jdbc;catalogo=c;}
+ private final TelemetriaService telemetria;
+ public ApiController(DenunciaService s,DashboardService d,AdministracionService a,JdbcTemplate jdbc,CatalogoDelitos c,TelemetriaService telemetria){service=s;dashboard=d;admin=a;this.jdbc=jdbc;catalogo=c;this.telemetria=telemetria;}
 
  @GetMapping("/tipos") public List<String> tipos(){return catalogo.tipos();}
  @GetMapping("/catalogo-delitos") public com.fasterxml.jackson.databind.JsonNode catalogoDelitos(){return catalogo.arbol();}
  @PostMapping(value="/denuncias",consumes="multipart/form-data") @ResponseStatus(HttpStatus.CREATED)
  public Map<String,Object> registrar(@Valid @RequestPart("datos") DenunciaDTO datos,@RequestPart(value="archivos",required=false)List<MultipartFile> archivos,HttpSession session)throws IOException{
   var d=service.registrar(datos,archivos==null?List.of():archivos,(String[])session.getAttribute("identidad"));
+  telemetria.registrarBackend("denuncia_registrada","denuncias","ok");
+  if(archivos!=null&&!archivos.isEmpty())telemetria.registrarBackend("evidencia_adjuntada","evidencias","ok");
   Map<String,Object> comprobante=Map.of("codigo",d.codigo,"fechaRegistro",d.fechaRegistro,"estado",d.estado);
   session.setAttribute("ultimoRegistroConfirmado",comprobante);
   return comprobante;
@@ -73,6 +76,7 @@ public class ApiController {
  public ResponseEntity<byte[]> verEvidencia(@PathVariable Long id){
   var archivos=jdbc.query("SELECT nombre_archivo,tipo_archivo,contenido FROM evidencia WHERE id_evidencia=?", (rs,i)->new Object[]{rs.getString("nombre_archivo"),rs.getString("tipo_archivo"),rs.getBytes("contenido")},id);
   if(archivos.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"No encontramos el archivo adjunto.");
+  telemetria.registrarBackend("evidencia_consultada","evidencias","ok");
   Object[] archivo=archivos.get(0);String nombre=String.valueOf(archivo[0]);String tipo=String.valueOf(archivo[1]);byte[] bytes=(byte[])archivo[2];
   MediaType media=MediaType.APPLICATION_OCTET_STREAM;
   if(tipo.equalsIgnoreCase("application/pdf"))media=MediaType.APPLICATION_PDF;
@@ -82,5 +86,5 @@ public class ApiController {
   return ResponseEntity.ok().contentType(media).header(HttpHeaders.CONTENT_DISPOSITION,(vista?"inline":"attachment")+"; filename=\""+seguro+"\"").body(bytes);
  }
  @GetMapping("/admin/historial/{numero}") public List<Map<String,Object>> historialCiudadano(@PathVariable String numero){return admin.historialCiudadano(numero);}
- @PostMapping("/admin/denuncias/{id}/estado") public Map<String,Object> cambiar(@PathVariable Long id,@Valid @RequestBody EstadoDTO cambio){return admin.cambiarEstado(id,cambio);}
+ @PostMapping("/admin/denuncias/{id}/estado") public Map<String,Object> cambiar(@PathVariable Long id,@Valid @RequestBody EstadoDTO cambio){var resultado=admin.cambiarEstado(id,cambio);telemetria.registrarBackend("estado_actualizado","gestion","ok");return resultado;}
 }
