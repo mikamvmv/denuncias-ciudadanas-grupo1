@@ -8,13 +8,16 @@ window.gtag('consent', 'default', {
   ad_personalization: 'denied'
 });
 window.gtag('js', new Date());
-window.gtag('config', 'G-XM5NKWSHNC', {
+var ga4Config = {
   send_page_view: false,
   page_location: window.location.origin + window.location.pathname,
   allow_google_signals: false,
-  allow_ad_personalization_signals: false,
-  debug_mode: new URLSearchParams(window.location.search).get('ga_debug') === '1'
-});
+  allow_ad_personalization_signals: false
+};
+if (new URLSearchParams(window.location.search).get('ga_debug') === '1') {
+  ga4Config.debug_mode = true;
+}
+window.gtag('config', 'G-XM5NKWSHNC', ga4Config);
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XM5NKWSHNC"></script>
 <script>
@@ -22,10 +25,11 @@ window.gtag('config', 'G-XM5NKWSHNC', {
   var googleTag = document.querySelector('script[src^="https://www.googletagmanager.com/gtag/js?id=G-XM5NKWSHNC"]');
   if (!googleTag) return;
   googleTag.addEventListener('load', function () {
-    window.gtag('event', 'ga4_tag_loaded', {
-      send_to: 'G-XM5NKWSHNC',
-      debug_mode: new URLSearchParams(window.location.search).get('ga_debug') === '1'
-    });
+    var loadEvent = { send_to: 'G-XM5NKWSHNC' };
+    if (new URLSearchParams(window.location.search).get('ga_debug') === '1') {
+      loadEvent.debug_mode = true;
+    }
+    window.gtag('event', 'ga4_tag_loaded', loadEvent);
   });
   googleTag.addEventListener('error', function () {
     console.error('[GA4] No se pudo descargar gtag.js desde Google.');
