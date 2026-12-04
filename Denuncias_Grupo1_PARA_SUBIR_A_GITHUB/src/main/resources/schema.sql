@@ -213,3 +213,20 @@ INSERT IGNORE INTO subcategoria (id_subcategoria,id_categoria,nombre_subcategori
  (1073,115,'Otro delito no especificado','Subcategoría del catálogo'),
  (1074,115,'Delito en investigación (por clasificar)','Subcategoría del catálogo'),
  (1075,115,'Hecho no constitutivo de delito (para derivar a otra vía)','Subcategoría del catálogo');
+
+
+-- Almacén de métricas técnicas agregadas. No guardar IP, sesión, DNI,
+-- nombres, correos, texto libre ni contenido de denuncias.
+CREATE TABLE IF NOT EXISTS evento_telemetria (
+ id_evento BIGINT AUTO_INCREMENT PRIMARY KEY,
+ evento VARCHAR(40) NOT NULL,
+ origen VARCHAR(20) NOT NULL,
+ pagina VARCHAR(30) NULL,
+ area VARCHAR(30) NULL,
+ tipo_control VARCHAR(20) NULL,
+ destino VARCHAR(30) NULL,
+ tipo_error VARCHAR(30) NULL,
+ recurso VARCHAR(30) NULL,
+ resultado VARCHAR(20) NULL,
+ fecha_evento TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
