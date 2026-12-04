@@ -16,6 +16,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class ErroresController {
  private static final Logger ERROR_LOG = LoggerFactory.getLogger("ERROR_LOG");
+ private static final Logger DB_LOG = LoggerFactory.getLogger("DB_LOG");
  private final TelemetriaService telemetria;
 
  public ErroresController(TelemetriaService telemetria){this.telemetria=telemetria;}
@@ -64,7 +65,8 @@ public class ErroresController {
  @ExceptionHandler(DataAccessException.class)
  public ResponseEntity<Map<String,String>> baseDatos(DataAccessException e){
   // El tipo de excepción permite diagnosticar sin imprimir SQL ni parámetros.
-  ERROR_LOG.error("event=database_error exception_type={}",e.getClass().getSimpleName());
+  DB_LOG.error("event=database_error exception_type={}",e.getClass().getSimpleName());
+  ERROR_LOG.error("event=database_failure category=dependency");
   telemetria.registrarBackend("api_error","api","rechazado");
   return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
     .body(Map.of("mensaje","El servicio de datos no está disponible temporalmente. Intente nuevamente."));
