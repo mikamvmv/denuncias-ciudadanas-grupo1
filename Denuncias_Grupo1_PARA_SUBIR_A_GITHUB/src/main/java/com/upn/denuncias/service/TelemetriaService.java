@@ -36,7 +36,7 @@ public class TelemetriaService {
     }
 
     public void registrarFrontend(EventoTelemetriaDTO dto) {
-        if (dto == null || !EVENTOS_FRONTEND.contains(dto.evento()) || !PAGINAS.contains(dto.pagina())) {
+        if (dto == null || dto.evento() == null || dto.pagina() == null || !EVENTOS_FRONTEND.contains(dto.evento()) || !PAGINAS.contains(dto.pagina())) {
             throw new IllegalArgumentException("Evento de analítica no permitido.");
         }
 
@@ -47,7 +47,8 @@ public class TelemetriaService {
 
         switch (dto.evento()) {
             case "ui_click" -> {
-                if (!Set.of("accessibility", "navigation", "footer", "content", "other").contains(dto.area())
+                if (dto.area() == null || dto.tipoControl() == null
+                    || !Set.of("accessibility", "navigation", "footer", "content", "other").contains(dto.area())
                     || !Set.of("button", "link").contains(dto.tipoControl())) {
                     throw new IllegalArgumentException("Faltan datos permitidos para el evento de clic.");
                 }
@@ -55,13 +56,13 @@ public class TelemetriaService {
                 tipoControl = dto.tipoControl();
             }
             case "navigation" -> {
-                if (!Set.of("home", "reporting_options", "other_internal", "external", "unknown").contains(dto.destino())) {
+                if (dto.destino() == null || !Set.of("home", "reporting_options", "other_internal", "external", "unknown").contains(dto.destino())) {
                     throw new IllegalArgumentException("Destino de navegación no permitido.");
                 }
                 destino = dto.destino();
             }
             case "frontend_error" -> {
-                if (!Set.of("javascript", "promise_rejection").contains(dto.tipoError())) {
+                if (dto.tipoError() == null || !Set.of("javascript", "promise_rejection").contains(dto.tipoError())) {
                     throw new IllegalArgumentException("Tipo de error no permitido.");
                 }
                 tipoError = dto.tipoError();
