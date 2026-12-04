@@ -70,27 +70,12 @@
     ['teclas', 'toggle_keyboard_shortcuts']
   ]);
 
-  // Inicialización estándar de Google tag.
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function () {
-    window.dataLayer.push(arguments);
-  };
-
-  window.gtag('consent', 'default', {
-    analytics_storage: 'granted',
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied'
-  });
-
-  window.gtag('js', new Date());
-  window.gtag('config', MEASUREMENT_ID, {
-    send_page_view: false,
-    page_location: safePageLocation,
-    page_title: safePageTitle,
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false
-  });
+  // gtag.js y la configuración se inicializan directamente en el <head> de base.html.
+  // Si no existe el inicializador, no se interrumpe el formulario y se deja un aviso técnico.
+  if (typeof window.gtag !== 'function') {
+    console.error('[GA4] No se inicializó Google tag en el head.');
+    return;
+  }
 
   // La API propia solo recibe los eventos agregados que ya admite.
   // section_view y click_target se envían a GA4, nunca contienen datos de formularios.
@@ -142,15 +127,6 @@
     page_location: safePageLocation,
     page_title: safePageTitle
   });
-
-  // Carga de la biblioteca oficial de Google.
-  const googleTag = document.createElement('script');
-  googleTag.async = true;
-  googleTag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(MEASUREMENT_ID);
-  googleTag.onerror = function () {
-    console.warn('[Analítica] No se pudo cargar la etiqueta de Google Analytics.');
-  };
-  document.head.appendChild(googleTag);
 
   function getClickArea(control) {
     if (control.closest('#accesibilidad, #teclado')) return 'accessibility';
