@@ -33,7 +33,7 @@ public class SeguridadConfig {
         return http.authorizeHttpRequests(auth -> auth
             .requestMatchers("/", "/inicio", "/modalidad", "/identificacion", "/verificacion-demo", "/formulario", "/confirmacion", "/personal/login",
                 "/error", "/css/**", "/js/**", "/img/**", "/vendor/**", "/data/**",
-                "/api/tipos", "/api/catalogo-delitos", "/api/identidad-demo/**", "/api/denuncias", "/api/registro-confirmado").permitAll()
+                "/api/tipos", "/api/catalogo-delitos", "/api/identidad-demo/**", "/api/denuncias", "/api/registro-confirmado", "/api/telemetria").permitAll()
             .requestMatchers("/personal/gestion", "/api/admin/**").hasRole("ADMIN")
             .requestMatchers("/personal/dashboard", "/api/dashboard").hasAnyRole("ADMIN","ASISTENTE")
             .anyRequest().denyAll())
