@@ -152,11 +152,12 @@ function mostrarAyudasSimplificadas(){
 }
 
 const textosOriginales=new WeakMap();
+const atributosOriginales=new WeakMap();
 let avisoLecturaFacil=null;
 function traducirTextoFacil(raiz){
  const walker=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION'].includes(n.parentElement.tagName)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
  let nodo;while((nodo=walker.nextNode())){const original=textosOriginales.get(nodo)??nodo.nodeValue; if(!textosOriginales.has(nodo))textosOriginales.set(nodo,original);const clave=original.trim();if(palabrasFaciles[clave]){const inicio=original.match(/^\\s*/)?.[0]||'',fin=original.match(/\\s*$/)?.[0]||'';nodo.nodeValue=facil?inicio+palabrasFaciles[clave]+fin:original;}}
- raiz.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],*[title]').forEach(el=>{for(const attr of ['placeholder','aria-label','title']){if(!el.hasAttribute(attr))continue;const key=attr+'Original';if(!el.dataset[key])el.dataset[key]=el.getAttribute(attr);const original=el.dataset[key];if(palabrasFaciles[original])el.setAttribute(attr,facil?palabrasFaciles[original]:original);}});
+ raiz.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label],*[title]').forEach(el=>{for(const attr of ['placeholder','aria-label','title']){if(!el.hasAttribute(attr))continue;let originales=atributosOriginales.get(el);if(!originales){originales={};atributosOriginales.set(el,originales);}if(!(attr in originales))originales[attr]=el.getAttribute(attr);const original=originales[attr];if(palabrasFaciles[original])el.setAttribute(attr,facil?palabrasFaciles[original]:original);}});
 }
 function actualizarFacil(){
  document.body.classList.toggle('easy-reading',facil);
