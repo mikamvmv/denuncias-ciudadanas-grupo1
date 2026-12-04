@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragmentos/base :: head('Registro confirmado')}"></head><body data-page="confirmacion"><header th:replace="~{fragmentos/base :: header}"></header>
-<main id="contenido" class="container page" tabindex="-1"><section class="confirmation text-center"><h1 id="confirmation-title">COMPROBANDO EL REGISTRO</h1><div id="detalle-registro" hidden>
+<main id="contenido" class="container page" tabindex="-1"><section class="confirmation text-center" data-ga-section="confirmation_status"><h1 id="confirmation-title">COMPROBANDO EL REGISTRO</h1><div id="detalle-registro" hidden>
 <p>La denuncia se guardó en la base de datos del prototipo.</p><p>Tu código único de constancia es:</p><strong id="codigo-generado" class="tracking-code"></strong>
 <p id="fecha-registro"></p><p>Conserva este código como comprobante del registro de demostración.</p>
 <div class="dialog-actions justify-content-center"><button type="button" class="btn btn-primary" id="copiar-codigo">Copiar código</button><a class="btn btn-outline-secondary" href="/modalidad">Registrar otra denuncia</a></div>
