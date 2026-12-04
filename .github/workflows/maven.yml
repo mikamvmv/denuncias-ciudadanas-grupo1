@@ -1,0 +1,21 @@
+name: Validación Maven
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Ejecutar pruebas
+        run: mvn -B -f Denuncias_Grupo1_PARA_SUBIR_A_GITHUB/pom.xml test
