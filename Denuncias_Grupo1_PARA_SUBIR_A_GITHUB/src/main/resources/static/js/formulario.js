@@ -124,6 +124,7 @@ if($('denuncia-form')){
  function descripcionDeOpcion(id,valor){
   if(id==='categoria')return descripcionesCategorias[valor]||'Agrupa hechos relacionados con esta categoría.';
   if(id==='tipo')return descripcionesSubcategorias[valor]||'Agrupa hechos relacionados con esta subcategoría.';
+  if(id==='sub-subcategoria')return descripcionSubSubcategoria(valor,subcategoriaActual()?.nombre);
   return '';
  }
  function sincronizarSelectorPersonalizado(id){
@@ -235,12 +236,14 @@ if($('denuncia-form')){
   grupo.hidden=detalles.length===0;sel.disabled=detalles.length===0;sel.required=detalles.length>0;
   sel.replaceChildren(new Option('Selecciona una sub-subcategoría',''));
   for(const d of detalles)sel.add(new Option(d,d));
+  sincronizarSelectorPersonalizado('sub-subcategoria');
  }
  $('categoria').addEventListener('change',()=>{actualizarSubcategorias();actualizarDescripciones();mostrarPreguntasContextuales();});
  $('tipo').addEventListener('change',()=>{actualizarSubSubcategorias();actualizarDescripciones();mostrarPreguntasContextuales();});
  $('sub-subcategoria').addEventListener('change',()=>{actualizarDescripciones();if(requierePreguntaArma()!==Boolean($('extra-objeto')))mostrarPreguntasContextuales();});
  crearSelectorPersonalizado('categoria');
  crearSelectorPersonalizado('tipo');
+ crearSelectorPersonalizado('sub-subcategoria');
  fetch('/api/catalogo-delitos',{credentials:'same-origin'}).then(async r=>{
   if(!r.ok)throw new Error('No se pudo cargar el catálogo de delitos.');
   return r.json();
