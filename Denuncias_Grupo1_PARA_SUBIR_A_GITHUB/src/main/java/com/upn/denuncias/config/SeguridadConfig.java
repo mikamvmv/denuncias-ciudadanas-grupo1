@@ -18,8 +18,8 @@ public class SeguridadConfig {
     PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
-    UserDetailsService usuarios(@Value("${app.admin.user:admin}") String usuario,
-                                @Value("${app.admin.password:CONFIGURAR_CLAVE_ADMIN_EN_RAILWAY}") String clave,
+    UserDetailsService usuarios(@Value("${app.admin.usuario:admin}") String usuario,
+                                @Value("${app.admin.clave:CONFIGURAR_CLAVE_ADMIN_EN_RAILWAY}") String clave,
                                 @Value("${app.asistente.usuario:asistente}") String usuarioAsistente,
                                 @Value("${app.asistente.clave:CONFIGURAR_CLAVE_ASISTENTE_EN_RAILWAY}") String claveAsistente,
                                 PasswordEncoder encoder) {
