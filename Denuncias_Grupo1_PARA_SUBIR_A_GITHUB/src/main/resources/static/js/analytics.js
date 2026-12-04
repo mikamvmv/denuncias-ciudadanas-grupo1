@@ -3,17 +3,20 @@
 /**
  * Google Analytics 4 para el Frontend del proyecto.
  *
- * Basado en la Guía de Práctica de Campo N.º 15:
- * - page_view: vistas de páginas informativas.
- * - ui_click: clics genéricos en botones y enlaces.
- * - navigation: navegación entre secciones públicas.
- * - frontend_error: errores JS, sin enviar mensajes ni datos de la página.
+ * Eventos:
+ * - page_view: páginas visitadas.
+ * - ui_click: clics con destino funcional agrupado (sin leer el texto del control).
+ * - navigation: navegación entre páginas.
+ * - section_view: secciones visibles al menos 1 segundo.
+ * - frontend_error: errores JS sin mensajes ni datos de la página.
+ *
+ * GA4 calcula automáticamente user_engagement y el tiempo medio de interacción.
  *
  * Privacidad:
- * - No instrumenta formularios, identidad, denuncias, confirmaciones ni administración.
- * - No envía texto de controles, valores de campos, DNI, nombres, placas, query strings
- *   ni detalles de denuncias.
- * - Señales y almacenamiento publicitario permanecen desactivados.
+ * - No lee ni envía valores de campos, nombres, DNI, correos, placas,
+ *   descripciones, texto de denuncias, query strings ni fragmentos de URL.
+ * - Los eventos solo usan nombres de página, sección y acción de listas cerradas.
+ * - No se instrumenta el panel administrativo.
  */
 (() => {
   const MEASUREMENT_ID = 'G-XM5NKWSHNC';
@@ -24,7 +27,7 @@
   }
   window.__registroCiudadanoGA4 = true;
 
-  // Elimina parámetros de URL y fragmentos para no transmitir datos de formularios.
+  // Se excluyen query strings y fragmentos para evitar transmitir datos de formularios.
   const safePageLocation = window.location.origin + window.location.pathname;
   const PAGE_GROUP_BY_PATH = new Map([
     ['/', 'home'],
@@ -36,15 +39,43 @@
     ['/confirmacion', 'confirmation']
   ]);
   const pageGroup = PAGE_GROUP_BY_PATH.get(window.location.pathname);
+  const safePageTitle = document.title || 'Registro ciudadano';
 
-  // Inicialización estándar de gtag.js según la guía de práctica.
+  const ALLOWED_SECTIONS = new Set([
+    'home_intro', 'registration_options', 'beneficiary_information', 'help_faq',
+    'modality_choices', 'identity_demo_info', 'identity_verification_form',
+    'incident_details', 'incident_location', 'incident_description',
+    'incident_context_questions', 'evidence_upload', 'confirmation_status'
+  ]);
+
+  const ACTION_BY_ID = new Map([
+    ['abrir-accesibilidad', 'open_accessibility_panel'],
+    ['lupa', 'toggle_screen_magnifier'],
+    ['lectura-facil', 'toggle_simplified_mode'],
+    ['contraste', 'open_contrast_options'],
+    ['narrador', 'toggle_screen_reader'],
+    ['abrir-teclado', 'open_onscreen_keyboard'],
+    ['cerrar-teclado', 'close_onscreen_keyboard'],
+    ['cerrar-aviso-accesibilidad', 'dismiss_accessibility_notice'],
+    ['paso-siguiente', 'next_form_step'],
+    ['paso-anterior', 'previous_form_step'],
+    ['terminar-formulario', 'review_demo_report'],
+    ['enviar', 'confirm_demo_report'],
+    ['usar-ubicacion-actual', 'use_current_location'],
+    ['ahora', 'use_current_datetime'],
+    ['escuchar-formulario', 'listen_form_instructions'],
+    ['identidad-demo-iniciar', 'generate_identity_qr'],
+    ['copiar-codigo', 'copy_confirmation_code'],
+    ['voz', 'activate_voice_input'],
+    ['teclas', 'toggle_keyboard_shortcuts']
+  ]);
+
+  // Inicialización estándar de Google tag.
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () {
     window.dataLayer.push(arguments);
   };
 
-  // GA4 puede medir sesiones. Las funciones publicitarias siguen deshabilitadas.
-  // El responsable del sitio debe informar el uso de analítica y cumplir la normativa aplicable.
   window.gtag('consent', 'default', {
     analytics_storage: 'granted',
     ad_storage: 'denied',
@@ -56,12 +87,13 @@
   window.gtag('config', MEASUREMENT_ID, {
     send_page_view: false,
     page_location: safePageLocation,
-    page_title: 'Registro ciudadano - página informativa',
+    page_title: safePageTitle,
     allow_google_signals: false,
     allow_ad_personalization_signals: false
   });
 
-  // API propia del Backend: únicamente categorías cerradas, sin leer formularios.
+  // La API propia solo recibe los eventos agregados que ya admite.
+  // section_view y click_target se envían a GA4, nunca contienen datos de formularios.
   function sendToOwnApi(eventName, parameters) {
     const payload = { evento: eventName, pagina: pageGroup };
 
@@ -105,13 +137,13 @@
     }, safeParameters));
   }
 
-  // Primer evento del Frontend: visita a una página pública.
+  // Registra la página real por su título y ruta limpia.
   sendEvent('page_view', {
     page_location: safePageLocation,
-    page_title: 'Registro ciudadano - página informativa'
+    page_title: safePageTitle
   });
 
-  // Carga de la biblioteca oficial de Google. No se usa simultáneamente GTM.
+  // Carga de la biblioteca oficial de Google.
   const googleTag = document.createElement('script');
   googleTag.async = true;
   googleTag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(MEASUREMENT_ID);
@@ -128,22 +160,52 @@
     return 'other';
   }
 
-  // Segundo evento: clics. Solo se registran tipo y zona, nunca el texto del botón.
-  // Tercer evento: navegación, con destinos agrupados y sin rutas ni parámetros libres.
+  function getClickTarget(control) {
+    const explicitAction = control.getAttribute('data-ga-action');
+    if (explicitAction && /^[a-z_]{2,40}$/.test(explicitAction)) return explicitAction;
+
+    if (control.id && ACTION_BY_ID.has(control.id)) {
+      return ACTION_BY_ID.get(control.id);
+    }
+
+    if (control.tagName === 'A') {
+      const href = control.getAttribute('href') || '';
+      if (href === '#servicios') return 'view_registration_options';
+      if (href === '#ayuda' || href.endsWith('/inicio#ayuda')) return 'view_help';
+      try {
+        const link = new URL(href, window.location.href);
+        if (link.origin !== window.location.origin) return 'external_link';
+        if (link.pathname === '/modalidad') return 'start_registration';
+        if (link.pathname === '/identificacion') return 'choose_identified_registration';
+        if (link.pathname === '/formulario') {
+          return link.searchParams.get('modalidad') === 'ANONIMA'
+            ? 'choose_anonymous_registration'
+            : 'continue_registration';
+        }
+        if (link.pathname === '/inicio') return 'go_to_home';
+      } catch (_) {
+        return 'other_link';
+      }
+      return 'other_link';
+    }
+
+    return 'other_button';
+  }
+
+  // Clics en enlaces, botones y desplegables de ayuda. Nunca se envía el texto visible.
   document.addEventListener('click', function (event) {
     if (!event.isTrusted || !(event.target instanceof Element)) return;
 
-    const control = event.target.closest('a, button');
-    if (!control || control.closest('input, textarea, select, [contenteditable="true"]')) {
-      return;
-    }
+    const control = event.target.closest('a, button, summary, [role="button"]');
+    if (!control) return;
 
     const area = getClickArea(control);
     const kind = control.tagName === 'A' ? 'link' : 'button';
 
     sendEvent('ui_click', {
       click_area: area,
-      click_kind: kind
+      click_kind: kind,
+      click_target: getClickTarget(control)
     });
 
     if (control.tagName === 'A') {
@@ -169,8 +231,45 @@
     }
   }, { passive: true });
 
-  // Cuarto evento: errores de Frontend. No se envían mensajes, archivos,
-  // líneas de código, URL ni contenido de excepciones.
+  // Mide secciones realmente vistas: al menos 50% visible durante 1 segundo.
+  // Cada sección se cuenta una sola vez por carga de página.
+  if ('IntersectionObserver' in window) {
+    const sentSections = new WeakSet();
+    const pendingTimers = new WeakMap();
+
+    const sectionObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        const section = entry.target;
+        const sectionName = section.getAttribute('data-ga-section');
+
+        if (!ALLOWED_SECTIONS.has(sectionName) || sentSections.has(section)) return;
+
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+          if (pendingTimers.has(section)) return;
+
+          const timer = window.setTimeout(function () {
+            pendingTimers.delete(section);
+            if (sentSections.has(section)) return;
+            sentSections.add(section);
+            sendEvent('section_view', { section_name: sectionName });
+          }, 1000);
+
+          pendingTimers.set(section, timer);
+        } else if (pendingTimers.has(section)) {
+          window.clearTimeout(pendingTimers.get(section));
+          pendingTimers.delete(section);
+        }
+      });
+    }, { threshold: [0, 0.5, 1] });
+
+    document.querySelectorAll('[data-ga-section]').forEach(function (section) {
+      if (ALLOWED_SECTIONS.has(section.getAttribute('data-ga-section'))) {
+        sectionObserver.observe(section);
+      }
+    });
+  }
+
+  // Errores técnicos sin mensajes, archivos, líneas, URL ni contenido de excepciones.
   window.addEventListener('error', function () {
     sendEvent('frontend_error', { error_type: 'javascript' });
   });
