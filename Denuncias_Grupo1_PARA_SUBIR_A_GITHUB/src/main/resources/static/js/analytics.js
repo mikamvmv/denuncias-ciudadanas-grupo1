@@ -19,7 +19,7 @@
  * - No se instrumenta el panel administrativo.
  */
 (() => {
-  const MEASUREMENT_ID = 'G-XM5NKWSHNC';
+  const MEASUREMENT_ID = 'G-JTWYR2H9HS';
   const CITIZEN_PATHS = new Set(['/', '/inicio', '/modalidad', '/identificacion', '/verificacion-demo', '/formulario', '/confirmacion']);
 
   if (!CITIZEN_PATHS.has(window.location.pathname) || window.__registroCiudadanoGA4) {
