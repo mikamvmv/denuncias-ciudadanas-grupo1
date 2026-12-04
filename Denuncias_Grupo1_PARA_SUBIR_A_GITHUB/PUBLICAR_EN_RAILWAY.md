@@ -23,6 +23,9 @@ Haz Deploy/Redeploy en el servicio Spring. Cuando esté ACTIVE, abre Settings > 
 ## 5. Verificaciones
 Visita `/` (portal ciudadano), `/inicio` (sitio ciudadano) y `/personal/login` (personal administrativo). Registra solo datos ficticios; comprueba las 10 denuncias DEMO en dashboard. Las tablas y los datos DEMO se inicializan automáticamente en la base vacía mediante `schema.sql` y `DatosDemo.java`. No es necesario importar el .sql de XAMPP.
 
+## Logs y observabilidad
+Los logs de acceso y errores de Spring Boot se envían a la salida estándar del contenedor; consulta Deployments > Logs del servicio web. Los logs nativos de MySQL se consultan desde la pestaña Logs del servicio de base de datos. El panel ADMIN muestra solo métricas agregadas y no reemplaza esos logs. Consulta `docs/OPERACION_LOGS.md` para los campos registrados y las comprobaciones. No habilites el general query log en producción si puede capturar DNI, formularios o parámetros SQL.
+
 ## Seguridad y límites
 Es un prototipo universitario, no una plataforma oficial de PNP. No introduzcas denuncias auténticas, datos de DNI reales, teléfonos, fotografías ni información sensible en el sitio público. Antes de compartir, cambia la contraseña predeterminada en las variables del servicio; ninguna contraseña debe incluirse en capturas. Revisa consumo, costos y expiración del plan. Para la demostración evita compartir el panel administrativo con usuarios no autorizados.
 
