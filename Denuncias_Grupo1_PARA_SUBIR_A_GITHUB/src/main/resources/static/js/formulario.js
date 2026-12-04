@@ -118,6 +118,74 @@ if($('denuncia-form')){
   const el=$(id);if(!el)return;
   el.textContent=descripcion||'';el.hidden=!descripcion;
  }
+
+ // Selectores personalizados: permiten previsualizar la explicación al recorrer cada opción.
+ const selectoresClasificacion={};
+ function descripcionDeOpcion(id,valor){
+  if(id==='categoria')return descripcionesCategorias[valor]||'Agrupa hechos relacionados con esta categoría.';
+  if(id==='tipo')return descripcionesSubcategorias[valor]||'Agrupa hechos relacionados con esta subcategoría.';
+  return '';
+ }
+ function sincronizarSelectorPersonalizado(id){
+  const estado=selectoresClasificacion[id];if(!estado)return;
+  const select=$(id),opcion=select.selectedOptions[0];
+  estado.boton.textContent=opcion?.textContent||'Selecciona una opción';
+  estado.boton.disabled=select.disabled;
+  estado.lista.replaceChildren();
+  [...select.options].filter(o=>o.value!=='').forEach(opcion=>{
+   const item=document.createElement('button');
+   item.type='button';item.className='classification-option';
+   item.textContent=opcion.textContent;item.setAttribute('role','option');
+   item.setAttribute('aria-selected',String(opcion.value===select.value));
+   const mostrar=()=>{estado.previa.textContent=descripcionDeOpcion(id,opcion.value);estado.previa.hidden=false;};
+   item.addEventListener('mouseenter',mostrar);
+   item.addEventListener('focus',mostrar);
+   item.addEventListener('click',()=>{
+    select.value=opcion.value;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+    sincronizarSelectorPersonalizado(id);
+    estado.panel.hidden=true;estado.boton.setAttribute('aria-expanded','false');estado.boton.focus();
+   });
+   estado.lista.append(item);
+  });
+  if(!select.value){estado.previa.textContent='Pasa el cursor o enfoca una opción para conocer de qué trata.';estado.previa.hidden=false;}
+  else{estado.previa.textContent=descripcionDeOpcion(id,select.value);estado.previa.hidden=false;}
+ }
+ function crearSelectorPersonalizado(id){
+  const select=$(id);if(!select)return;
+  const contenedor=document.createElement('div');contenedor.className='classification-select';
+  const boton=document.createElement('button');boton.type='button';boton.className='classification-trigger';
+  boton.setAttribute('aria-haspopup','listbox');boton.setAttribute('aria-expanded','false');
+  const panel=document.createElement('div');panel.className='classification-panel';panel.hidden=true;
+  const lista=document.createElement('div');lista.className='classification-options';lista.setAttribute('role','listbox');
+  lista.setAttribute('aria-label',id==='categoria'?'Categorías de denuncia':'Subcategorías de denuncia');
+  const previa=document.createElement('div');previa.className='classification-preview';previa.setAttribute('aria-live','polite');
+  panel.append(lista,previa);contenedor.append(boton,panel);
+  select.parentNode.insertBefore(contenedor,select);contenedor.append(select);
+  select.classList.add('classification-native-select');select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+  const estado={boton,panel,lista,previa};selectoresClasificacion[id]=estado;
+  boton.addEventListener('click',()=>{
+   const abrir=panel.hidden;
+   Object.entries(selectoresClasificacion).forEach(([otro,e])=>{
+    if(otro!==id){e.panel.hidden=true;e.boton.setAttribute('aria-expanded','false');}
+   });
+   panel.hidden=!abrir;boton.setAttribute('aria-expanded',String(abrir));
+   if(abrir){sincronizarSelectorPersonalizado(id);(lista.querySelector('button')||boton).focus();}
+  });
+  boton.addEventListener('keydown',e=>{
+   if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){e.preventDefault();if(panel.hidden)boton.click();else (lista.querySelector('button')||boton).focus();}
+  });
+  panel.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){panel.hidden=true;boton.setAttribute('aria-expanded','false');boton.focus();}
+  });
+  select.addEventListener('change',()=>sincronizarSelectorPersonalizado(id));
+  sincronizarSelectorPersonalizado(id);
+ }
+ document.addEventListener('click',e=>{
+  Object.values(selectoresClasificacion).forEach(estado=>{
+   if(!estado.panel.parentElement.contains(e.target)){estado.panel.hidden=true;estado.boton.setAttribute('aria-expanded','false');}
+  });
+ });
  function descripcionSubSubcategoria(nombre,subcategoria){
   const n=String(nombre||'').toLocaleLowerCase('es');
   if(n.includes('arma de fuego'))return 'Indica que en el hecho se utilizó un arma de fuego.';
@@ -150,7 +218,7 @@ if($('denuncia-form')){
  function actualizarCategorias(){
   const s=$('categoria');s.replaceChildren(new Option('Selecciona una categoría',''));
   for(const c of catalogoDelitos)s.add(new Option(formatearCategoria(c.nombre),c.nombre));
-  s.disabled=false;actualizarSubcategorias();actualizarDescripciones();
+  s.disabled=false;sincronizarSelectorPersonalizado('categoria');actualizarSubcategorias();actualizarDescripciones();
  }
  function subcategoriaActual(){
   return catalogoDelitos.find(c=>c.nombre===$('categoria').value)?.subcategorias.find(s=>s.nombre===$('tipo').value);
@@ -159,7 +227,7 @@ if($('denuncia-form')){
   const cat=catalogoDelitos.find(c=>c.nombre===$('categoria').value),sel=$('tipo');
   sel.replaceChildren(new Option('Selecciona una subcategoría',''));
   for(const s of (cat?.subcategorias||[]))sel.add(new Option(s.nombre,s.nombre));
-  sel.disabled=!cat;actualizarSubSubcategorias();
+  sel.disabled=!cat;sincronizarSelectorPersonalizado('tipo');actualizarSubSubcategorias();
  }
  function actualizarSubSubcategorias(){
   const detalles=subcategoriaActual()?.subSubcategorias||[];
@@ -171,6 +239,8 @@ if($('denuncia-form')){
  $('categoria').addEventListener('change',()=>{actualizarSubcategorias();actualizarDescripciones();mostrarPreguntasContextuales();});
  $('tipo').addEventListener('change',()=>{actualizarSubSubcategorias();actualizarDescripciones();mostrarPreguntasContextuales();});
  $('sub-subcategoria').addEventListener('change',()=>{actualizarDescripciones();if(requierePreguntaArma()!==Boolean($('extra-objeto')))mostrarPreguntasContextuales();});
+ crearSelectorPersonalizado('categoria');
+ crearSelectorPersonalizado('tipo');
  fetch('/api/catalogo-delitos',{credentials:'same-origin'}).then(async r=>{
   if(!r.ok)throw new Error('No se pudo cargar el catálogo de delitos.');
   return r.json();
