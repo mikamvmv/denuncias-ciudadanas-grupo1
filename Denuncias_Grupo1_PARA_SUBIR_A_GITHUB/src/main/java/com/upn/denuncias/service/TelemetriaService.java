@@ -17,7 +17,7 @@ import java.util.*;
  */
 @Service
 public class TelemetriaService {
-    private static final Logger log = LoggerFactory.getLogger(TelemetriaService.class);
+    private static final Logger DB_LOG = LoggerFactory.getLogger("DB_LOG");
     private static final Set<String> EVENTOS_FRONTEND =
         Set.of("page_view", "ui_click", "navigation", "frontend_error");
     private static final Set<String> PAGINAS =
@@ -79,13 +79,13 @@ public class TelemetriaService {
                 """, dto.evento(), dto.pagina(), area, tipoControl, destino, tipoError);
         } catch (DataAccessException ex) {
             // La telemetría nunca debe interrumpir la navegación ni el registro ciudadano.
-            log.warn("No se pudo almacenar un evento agregado del Frontend.");
+            DB_LOG.warn("event=telemetry_persist_failed source=frontend");
         }
     }
 
     public void registrarBackend(String evento, String recurso, String resultado) {
         if (!EVENTOS_BACKEND.contains(evento) || !RECURSOS.contains(recurso) || !RESULTADOS.contains(resultado)) {
-            log.warn("Se rechazó un evento Backend fuera de la lista permitida.");
+            DB_LOG.warn("event=telemetry_rejected source=backend");
             return;
         }
         try {
@@ -96,7 +96,7 @@ public class TelemetriaService {
                 """, evento, recurso, resultado);
         } catch (DataAccessException ex) {
             // No se propagan errores de métricas al flujo principal de denuncias.
-            log.warn("No se pudo almacenar un evento agregado del Backend.");
+            DB_LOG.warn("event=telemetry_persist_failed source=backend");
         }
     }
 
