@@ -26,6 +26,16 @@
 
   // Elimina parámetros de URL y fragmentos para no transmitir datos de formularios.
   const safePageLocation = window.location.origin + window.location.pathname;
+  const PAGE_GROUP_BY_PATH = new Map([
+    ['/', 'home'],
+    ['/inicio', 'home'],
+    ['/modalidad', 'reporting_options'],
+    ['/identificacion', 'identification'],
+    ['/verificacion-demo', 'verification'],
+    ['/formulario', 'report_form'],
+    ['/confirmacion', 'confirmation']
+  ]);
+  const pageGroup = PAGE_GROUP_BY_PATH.get(window.location.pathname);
 
   // Inicialización estándar de gtag.js según la guía de práctica.
   window.dataLayer = window.dataLayer || [];
@@ -51,11 +61,48 @@
     allow_ad_personalization_signals: false
   });
 
+  // API propia del Backend: únicamente categorías cerradas, sin leer formularios.
+  function sendToOwnApi(eventName, parameters) {
+    const payload = { evento: eventName, pagina: pageGroup };
+
+    if (eventName === 'ui_click') {
+      payload.area = parameters.click_area;
+      payload.tipoControl = parameters.click_kind;
+    } else if (eventName === 'navigation') {
+      payload.destino = parameters.navigation_target;
+    } else if (eventName === 'frontend_error') {
+      payload.tipoError = parameters.error_type;
+    } else if (eventName !== 'page_view') {
+      return;
+    }
+
+    const tokenMeta = document.querySelector('meta[name="_csrf"]');
+    const headerMeta = document.querySelector('meta[name="_csrf_header"]');
+    const token = tokenMeta ? tokenMeta.getAttribute('content') : '';
+    const header = headerMeta ? headerMeta.getAttribute('content') : 'X-CSRF-TOKEN';
+    if (!token) return;
+
+    fetch('/api/telemetria', {
+      method: 'POST',
+      credentials: 'same-origin',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        [header]: token
+      },
+      body: JSON.stringify(payload)
+    }).catch(function () {
+      // La analítica no debe interrumpir la experiencia ciudadana.
+    });
+  }
+
   function sendEvent(eventName, parameters) {
+    const safeParameters = parameters || {};
+    sendToOwnApi(eventName, safeParameters);
     if (typeof window.gtag !== 'function') return;
     window.gtag('event', eventName, Object.assign({
       send_to: MEASUREMENT_ID
-    }, parameters || {}));
+    }, safeParameters));
   }
 
   // Primer evento del Frontend: visita a una página pública.

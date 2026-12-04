@@ -30,21 +30,8 @@ CREATE TABLE IF NOT EXISTS vehiculo (
  color_vehiculo VARCHAR(50), marca_modelo_vehiculo VARCHAR(100),
  descripcion_vehiculo VARCHAR(255), tipo_vehiculo VARCHAR(60)
 ) ENGINE=InnoDB;
--- Migración compatible con MySQL y MariaDB: agregar la columna solo si aún no existe.
-SET @vehiculo_tipo_existe = (
- SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
- WHERE TABLE_SCHEMA = DATABASE()
-   AND TABLE_NAME = 'vehiculo'
-   AND COLUMN_NAME = 'tipo_vehiculo'
-);
-SET @vehiculo_tipo_sql = IF(
- @vehiculo_tipo_existe = 0,
- 'ALTER TABLE vehiculo ADD COLUMN tipo_vehiculo VARCHAR(60) NULL',
- 'SELECT 1'
-);
-PREPARE migrar_tipo_vehiculo FROM @vehiculo_tipo_sql;
-EXECUTE migrar_tipo_vehiculo;
-DEALLOCATE PREPARE migrar_tipo_vehiculo;
+-- La columna tipo_vehiculo ya se crea arriba; Hibernate ddl-auto=update la añade
+-- también en bases existentes sin recurrir a SQL dinámico no portable para H2.
 CREATE TABLE IF NOT EXISTS ubicacion (
  id_ubicacion BIGINT AUTO_INCREMENT PRIMARY KEY,
  departamento VARCHAR(100) NOT NULL, provincia VARCHAR(100) NOT NULL,
@@ -213,3 +200,20 @@ INSERT IGNORE INTO subcategoria (id_subcategoria,id_categoria,nombre_subcategori
  (1073,115,'Otro delito no especificado','Subcategoría del catálogo'),
  (1074,115,'Delito en investigación (por clasificar)','Subcategoría del catálogo'),
  (1075,115,'Hecho no constitutivo de delito (para derivar a otra vía)','Subcategoría del catálogo');
+
+
+-- Almacén de métricas técnicas agregadas. No guardar IP, sesión, DNI,
+-- nombres, correos, texto libre ni contenido de denuncias.
+CREATE TABLE IF NOT EXISTS evento_telemetria (
+ id_evento BIGINT AUTO_INCREMENT PRIMARY KEY,
+ evento VARCHAR(40) NOT NULL,
+ origen VARCHAR(20) NOT NULL,
+ pagina VARCHAR(30) NULL,
+ area VARCHAR(30) NULL,
+ tipo_control VARCHAR(20) NULL,
+ destino VARCHAR(30) NULL,
+ tipo_error VARCHAR(30) NULL,
+ recurso VARCHAR(30) NULL,
+ resultado VARCHAR(20) NULL,
+ fecha_evento TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
