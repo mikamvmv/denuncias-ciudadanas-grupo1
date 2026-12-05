@@ -3,6 +3,8 @@ import com.upn.denuncias.dto.DenunciaDTO;
 import com.upn.denuncias.model.*;
 import com.upn.denuncias.repository.*;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -14,12 +16,15 @@ import java.time.*;
 import java.io.IOException;
 @Service
 public class DenunciaService {
+ private static final Logger BACKEND_LOG = LoggerFactory.getLogger("BACKEND_LOG");
  public static final ZoneId ZONA=ZoneId.of("America/Lima");
- private final DenunciaRepository denuncias; private final EvidenciaRepository evidencias; private final JdbcTemplate jdbc; private final HistorialEstadoRepository historial; private final CatalogoDelitos catalogo;
- public DenunciaService(DenunciaRepository d,EvidenciaRepository e,HistorialEstadoRepository h,JdbcTemplate j,CatalogoDelitos c){denuncias=d;evidencias=e;historial=h;jdbc=j;catalogo=c;}
+ private final DenunciaRepository denuncias; private final EvidenciaRepository evidencias; private final JdbcTemplate jdbc; private final HistorialEstadoRepository historial; private final CatalogoDelitos catalogo; private final TelemetriaService telemetria;
+ public DenunciaService(DenunciaRepository d,EvidenciaRepository e,HistorialEstadoRepository h,JdbcTemplate j,CatalogoDelitos c,TelemetriaService t){denuncias=d;evidencias=e;historial=h;jdbc=j;catalogo=c;telemetria=t;}
  @Transactional(rollbackFor=Exception.class)
  public Denuncia registrar(DenunciaDTO f,List<MultipartFile> archivos,String[] identidad) throws IOException {
   var anterior=denuncias.findBySolicitud(f.solicitud); if(anterior.isPresent())return anterior.get();
+  BACKEND_LOG.info("event=registro_iniciado source=backend resource=denuncias outcome=started");
+  telemetria.registrarBackend("registro_iniciado","denuncias","ok");
   catalogo.validar(f.categoria,f.tipo,f.subSubcategoria);
   if(f.fechaHecho.isAfter(LocalDateTime.now(ZONA)))throw new IllegalArgumentException("La fecha y hora del hecho no pueden ser futuras.");
   if("IDENTIFICADA".equals(f.modalidad)&&identidad==null)throw new IllegalArgumentException("Complete la identificación demostrativa antes de continuar.");
@@ -71,6 +76,8 @@ public class DenunciaService {
    Evidencia e=new Evidencia();e.denuncia=d;String n=Objects.toString(validos.get(i).getOriginalFilename(),"evidencia").replace('\\','/');n=n.substring(n.lastIndexOf('/')+1).replaceAll("[\\p{Cntrl}]","");
    e.nombre=n.substring(0,Math.min(n.length(),200));e.tipo=tipos.get(i);e.tamano=contenidos.get(i).length;e.contenido=contenidos.get(i);e.rutaArchivo="BASE_DE_DATOS";evidencias.save(e);
   }
+  telemetria.registrarBackend("denuncia_registrada","denuncias","ok");
+  BACKEND_LOG.info("event=denuncia_registrada source=backend resource=denuncias outcome=ok");
   return d;
  }
  private static final java.security.SecureRandom ALEATORIO=new java.security.SecureRandom();

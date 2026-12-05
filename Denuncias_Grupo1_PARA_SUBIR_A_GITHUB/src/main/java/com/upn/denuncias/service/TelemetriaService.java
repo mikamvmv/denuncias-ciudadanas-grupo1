@@ -23,8 +23,8 @@ public class TelemetriaService {
     private static final Set<String> PAGINAS =
         Set.of("home", "reporting_options", "identification", "verification", "report_form", "confirmation");
     private static final Set<String> EVENTOS_BACKEND =
-        Set.of("denuncia_registrada", "evidencia_adjuntada", "evidencia_consultada",
-               "estado_actualizado", "api_error");
+        Set.of("registro_iniciado", "denuncia_registrada", "denuncia_rechazada",
+               "evidencia_adjuntada", "evidencia_consultada", "estado_actualizado", "api_error");
     private static final Set<String> RECURSOS =
         Set.of("denuncias", "evidencias", "gestion", "api");
     private static final Set<String> RESULTADOS = Set.of("ok", "rechazado");

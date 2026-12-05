@@ -15,12 +15,15 @@ import java.util.Map;
 @RestControllerAdvice
 public class ErroresController {
  private static final Logger ERROR_LOG = LoggerFactory.getLogger("ERROR_LOG");
+ private static final Logger BACKEND_LOG = LoggerFactory.getLogger("BACKEND_LOG");
  private static final Logger DB_LOG = LoggerFactory.getLogger("DB_LOG");
  private final TelemetriaService telemetria;
  public ErroresController(TelemetriaService telemetria){this.telemetria=telemetria;}
 
  private void registrarRechazo(String evento){
   ERROR_LOG.warn("event={} category=api outcome=rejected",evento);
+  BACKEND_LOG.warn("event=denuncia_rechazada source=backend resource=api outcome=rejected reason={}",evento);
+  telemetria.registrarBackend("denuncia_rechazada","api","rechazado");
   telemetria.registrarBackend("api_error","api","rechazado");
  }
 
@@ -49,7 +52,7 @@ public class ErroresController {
  public ResponseEntity<Map<String,String>> estadoHttp(ResponseStatusException e){
   HttpStatusCode status=e.getStatusCode();
   ERROR_LOG.warn("event=handled_http_status status={}",status.value());
-  telemetria.registrarBackend("api_error","api","rechazado");
+  registrarRechazo("handled_http_status");
   String mensaje=status.is4xxClientError()
     ?"La solicitud no pudo completarse. Revise los datos e inténtelo nuevamente."
     :"El servicio no pudo completar la solicitud.";
@@ -60,7 +63,7 @@ public class ErroresController {
  public ResponseEntity<Map<String,String>> baseDatos(DataAccessException e){
   DB_LOG.error("event=database_error exception_type={}",e.getClass().getSimpleName());
   ERROR_LOG.error("event=database_failure category=dependency");
-  telemetria.registrarBackend("api_error","api","rechazado");
+  registrarRechazo("database_failure");
   return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
     .body(Map.of("mensaje","El servicio de datos no está disponible temporalmente. Intente nuevamente."));
  }
@@ -68,7 +71,7 @@ public class ErroresController {
  @ExceptionHandler(Exception.class)
  public ResponseEntity<Map<String,String>> inesperado(Exception e){
   ERROR_LOG.error("event=application_error exception_type={}",e.getClass().getSimpleName());
-  telemetria.registrarBackend("api_error","api","rechazado");
+  registrarRechazo("application_error");
   return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
     .body(Map.of("mensaje","Ocurrió un error interno. Intente nuevamente."));
  }
