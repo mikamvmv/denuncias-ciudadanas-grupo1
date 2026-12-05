@@ -108,7 +108,6 @@ async function iniciar(){
   actualizarFiltroVehiculo();
   guardarFiltros();
   await cargar();
-  await cargarTelemetriaAdmin();
  }catch(e){
   $('dashboard-error').textContent='No se pudo cargar el catálogo de ubicaciones: '+e.message;
   $('dashboard-status').textContent='No se pudieron inicializar los filtros.';
@@ -256,7 +255,6 @@ async function cargar(){
  }
 }
 $('filtros').onsubmit=e=>{e.preventDefault();cargar();};
-$('actualizar-telemetria')?.addEventListener('click',cargarTelemetriaAdmin);
 $('filtro-departamento').onchange=()=>{actualizarProvincias();actualizarDistritos();guardarFiltros();cargar();};
 $('filtro-provincia').onchange=()=>{actualizarDistritos();guardarFiltros();cargar();};
 $('filtro-distrito').onchange=()=>{guardarFiltros();cargar();};
