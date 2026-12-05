@@ -43,6 +43,7 @@ public class ApiController {
   return comprobante;
  }
  @GetMapping("/dashboard") public Map<String,Object> dashboard(
+  org.springframework.security.core.Authentication auth,
   @RequestParam LocalDate desde,@RequestParam LocalDate hasta,
   @RequestParam(defaultValue="")String tipo,@RequestParam(defaultValue="")String departamento,
   @RequestParam(defaultValue="")String provincia,@RequestParam(defaultValue="")String distrito,
@@ -55,8 +56,20 @@ public class ApiController {
   @RequestParam(defaultValue="")String franjaHoraria,@RequestParam(defaultValue="")String placaVehiculo,
   @RequestParam(defaultValue="")String evidencia,@RequestParam(defaultValue="")String coordenadas,
   @RequestParam(defaultValue="")String armaTipo){
-  return dashboard.resumen(desde,hasta,tipo,departamento,provincia,distrito,categoria,subSubcategoria,
-    estado,modalidad,genero,edadMin,edadMax,arma,vehiculo,tipoVehiculo,marcaVehiculo,colorVehiculo,franjaHoraria,placaVehiculo,evidencia,coordenadas,armaTipo);
+  boolean esAsistente=auth!=null&&auth.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_ASISTENTE"));
+  Map<String,Object> datos=dashboard.resumen(desde,hasta,tipo,
+    esAsistente?"":departamento,esAsistente?"":provincia,esAsistente?"":distrito,
+    categoria,subSubcategoria,estado,
+    esAsistente?"":modalidad,esAsistente?"":genero,esAsistente?null:edadMin,esAsistente?null:edadMax,
+    esAsistente?"":arma,esAsistente?"":vehiculo,esAsistente?"":tipoVehiculo,
+    esAsistente?"":marcaVehiculo,esAsistente?"":colorVehiculo,esAsistente?"":franjaHoraria,
+    esAsistente?"":placaVehiculo,esAsistente?"":evidencia,esAsistente?"":coordenadas,esAsistente?"":armaTipo);
+  if(!esAsistente)return datos;
+  Map<String,Object> resumenOperativo=new LinkedHashMap<>();
+  for(String campo:List.of("total","atendidas","pendientes","promedioHoras","porCategoria","porTipo","porEstado","porModalidad","porMes","desde","hasta")){
+   if(datos.containsKey(campo))resumenOperativo.put(campo,datos.get(campo));
+  }
+  return resumenOperativo;
  }
  @GetMapping("/admin/denuncias") public List<Map<String,Object>> ultimas(){return admin.ultimas();}
  @GetMapping("/admin/buscar")
