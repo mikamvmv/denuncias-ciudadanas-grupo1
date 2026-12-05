@@ -13,7 +13,12 @@ public class PaginaController {
  @GetMapping("/formulario") public String formulario(){return "formulario";}
  @GetMapping("/confirmacion") public String confirmacion(){return "confirmacion";}
  @GetMapping("/personal/dashboard") public String dashboard(Authentication auth, Model model){
-  model.addAttribute("esAdmin",auth!=null&&auth.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_ADMIN")));
+  boolean esAdmin=auth!=null&&auth.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_ADMIN"));
+  boolean esAsistente=auth!=null&&auth.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_ASISTENTE"));
+  boolean esGerente=auth!=null&&auth.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_GERENTE"));
+  model.addAttribute("esAdmin",esAdmin);
+  model.addAttribute("esAsistente",esAsistente);
+  model.addAttribute("esGerente",esGerente);
   return "dashboard";
  }
  @GetMapping("/personal/gestion") public String gestion(Authentication auth){
